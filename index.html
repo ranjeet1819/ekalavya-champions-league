@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="hi">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10244b">
+
+    <title>Ekalavya Champions League | ECL</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header class="top">
+
+    <a class="brand" href="#home" onclick="showPublic()">
+
+        <!-- OFFICIAL ECL LOGO -->
+        <span class="logo">
+            <img src="assets/ecl-logo.webp"
+                 alt="Ekalavya Champions League Logo">
+        </span>
+
+        <span>
+            <b>EKALAVYA CHAMPIONS LEAGUE</b>
+            <small>EKALAVYA CLASSES • DREAM · LEARN · COMPETE · WIN</small>
+        </span>
+
+    </a>
+
+    <nav id="publicNav">
+        <a href="#home">Home</a>
+        <a href="#eventsPublic">Events</a>
+        <a href="#leaderboardPublic">Leaderboard</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#notices">Notices</a>
+    </nav>
+
+    <div class="top-actions">
+        <span id="sync">Online-ready</span>
+        <button class="btn gold" onclick="openLogin()">Login</button>
+    </div>
+
+</header>
+
+
+<!-- ================= PUBLIC WEBSITE ================= -->
+
+<main id="publicSite">
+
+    <!-- HERO SECTION -->
+
+    <section class="hero" id="home">
+
+        <div class="hero-copy">
+
+            <span class="eyebrow">
+                EKALAVYA CLASSES PRESENTS
+            </span>
+
+            <h1>
+                EKALAVYA<br>
+                <em>CHAMPIONS LEAGUE</em>
+            </h1>
+
+            <p>
+                Talent, teamwork aur determination ka celebration.
+                Six teams. One championship. A legacy of excellence.
+            </p>
+
+            <div class="actions">
+
+                <a class="btn gold" href="#eventsPublic">
+                    Explore Events ↓
+                </a>
+
+                <button class="btn outline" onclick="openLogin()">
+                    Student / Admin Login
+                </button>
+
+            </div>
+
+            <div class="hero-meta">
+                <span>🏆 6 Teams</span>
+                <span>👥 30 Participants</span>
+                <span>⭐ One Champion</span>
+            </div>
+
+        </div>
+
+
+        <div class="hero-art">
+
+            <div class="orbit orbit1"></div>
+            <div class="orbit orbit2"></div>
+
+            <div class="trophy">🏆</div>
+
+            <div class="hero-stamp">
+                ECL
+                <br>
+                <small>SEASON 2026–27</small>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TICKER -->
+
+    <section class="ticker">
+
+        <span>⚡ TEAM SPIRIT</span>
+        <span>★ DISCIPLINE</span>
+        <span>⚡ CREATIVITY</span>
+        <span>★ EXCELLENCE</span>
+        <span>⚡ CHAMPIONSHIP</span>
+
+    </section>
+
+
+    <!-- EVENTS SECTION -->
+
+    <section class="section" id="eventsPublic">
+
+        <div class="section-head">
+
+            <div>
+                <span class="eyebrow">WHAT'S HAPPENING</span>
+                <h2>Championship Events</h2>
+            </div>
+
+            <span class="muted">
+                ECL Season 2026–27
+            </span>
+
+        </div>
+
+        <div id="publicEvents" class="event-grid"></div>
+
+    </section>
+
+
+    <!-- LEADERBOARD SECTION -->
+
+    <section class="section dark-section" id="leaderboardPublic">
+
+        <div class="section-head">
+
+            <div>
+                <span class="eyebrow">THE RACE TO GLORY</span>
+                <h2>Live Team Leaderboard</h2>
+            </div>
+
+            <span class="live-pill">
+                ● LIVE SCORES
+            </span>
+
+        </div>
+
+        <div id="publicLeaderboard"></div>
+
+    </section>
+
+
+    <!-- GALLERY SECTION -->
+
+    <section class="section" id="gallery">
+
+        <div class="section-head">
+
+            <div>
+                <span class="eyebrow">MOMENTS THAT MATTER</span>
+                <h2>Photo & Video Gallery</h2>
+            </div>
+
+        </div>
+
+        <div id="publicGallery" class="gallery-grid">
+
+            <div class="empty">
+                Gallery updates will appear here.
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- NOTICES SECTION -->
+
+    <section class="section notices-section" id="notices">
+
+        <div class="section-head">
+
+            <div>
+                <span class="eyebrow">STAY UPDATED</span>
+                <h2>Latest Announcements</h2>
+            </div>
+
+        </div>
+
+        <div id="publicNotices" class="notice-list"></div>
+
+    </section>
+
+</main>
+
+
+<!-- ================= ADMIN / STUDENT PORTAL ================= -->
+
+<div id="portal" class="portal" hidden>
+
+    <aside class="portal-side">
+
+        <div class="portal-brand">
+
+            <!-- OFFICIAL ECL LOGO -->
+            <span class="logo">
+                <img src="assets/ecl-logo.webp"
+                     alt="Ekalavya Champions League Logo">
+            </span>
+
+            <b id="portalRole">
+                CONTROL ROOM
+            </b>
+
+        </div>
+
+        <div id="portalNav"></div>
+
+        <button class="nav logout" onclick="logout()">
+            ↪ Logout
+        </button>
+
+    </aside>
+
+
+    <section class="portal-main">
+
+        <div class="portal-top">
+
+            <div>
+
+                <span class="eyebrow">
+                    EKALAVYA CHAMPIONS LEAGUE
+                </span>
+
+                <h1 id="portalTitle">
+                    Dashboard
+                </h1>
+
+            </div>
+
+            <button class="btn pale" onclick="showPublic()">
+                ↗ Public website
+            </button>
+
+        </div>
+
+        <div id="portalContent"></div>
+
+    </section>
+
+</div>
+
+
+<!-- ================= LOGIN MODAL ================= -->
+
+<div class="modal-backdrop" id="loginModal" hidden>
+
+    <div class="modal">
+
+        <button class="modal-x" onclick="closeLogin()">
+            ×
+        </button>
+
+        <span class="eyebrow">
+            WELCOME TO ECL
+        </span>
+
+        <h2>Portal Login</h2>
+
+        <p class="muted">
+            Use the ID and password provided by ECL Admin.
+        </p>
+
+
+        <form onsubmit="login(event)">
+
+            <label>
+                Student ID / Admin ID
+
+                <input
+                    id="loginId"
+                    autocomplete="username"
+                    required
+                    placeholder="Enter your ID">
+            </label>
+
+
+            <label>
+                Password
+
+                <input
+                    id="loginPass"
+                    type="password"
+                    autocomplete="current-password"
+                    required
+                    placeholder="Enter password">
+            </label>
+
+
+            <button class="btn full" type="submit">
+                Secure Login →
+            </button>
+
+        </form>
+
+
+        <p class="mini">
+            Student self-registration is disabled.
+            Contact ECL Admin for login credentials.
+        </p>
+
+        <div id="loginError" class="error"></div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+    © 2026 ECL • Ekalavya Classes • All rights reserved.
+</footer>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script src="app.js"></script>
+
+</body>
+</html>
