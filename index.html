@@ -10,16 +10,15 @@
 
   <title>Ekalavya Champions League | ECL</title>
 
-  <!-- Website Logo -->
+  <!-- ECL LOGO -->
   <link rel="icon" type="image/webp"
-        href="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp">
+    href="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp">
 
   <link rel="preload" as="image"
-        href="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp">
+    href="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp">
 
   <link rel="stylesheet" href="./style.css">
 
-  <!-- ECL LOGO STYLE -->
   <style>
     .ecl-logo {
       width: 58px;
@@ -30,60 +29,378 @@
       border-radius: 50%;
     }
 
-    .brand .ecl-logo {
-      width: 58px;
-      height: 58px;
-    }
-
-    .portal-brand .ecl-logo {
-      width: 52px;
-      height: 52px;
-    }
-
-    .login-logo.ecl-logo {
-      width: 100px;
-      height: 100px;
-      margin: 0 auto 18px;
-    }
-
-    .footer-brand .ecl-logo {
-      width: 52px;
-      height: 52px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-    }
-
-    .portal-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
+    .brand,
+    .portal-brand,
     .footer-brand {
       display: flex;
       align-items: center;
       gap: 12px;
     }
 
-    @media(max-width:600px) {
-      .brand .ecl-logo {
-        width: 44px;
-        height: 44px;
+    .brand-text span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+    }
+
+    .login-logo {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      margin: 0 auto 15px;
+    }
+
+    .portal-brand .ecl-logo,
+    .footer-brand .ecl-logo {
+      width: 48px;
+      height: 48px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 9px;
+      padding: 8px 12px;
+      color: var(--navy);
+      font-size: 19px;
+    }
+
+    .btn-logout {
+      width: 100%;
+      margin-top: 20px;
+      justify-content: flex-start;
+      color: #fff;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .btn-logout:hover {
+      background: rgba(217,75,85,.2);
+    }
+
+    /* PREMIUM LOGIN */
+
+    .ecl-login-card {
+      width: min(900px, 100%);
+      min-height: 550px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+      border-radius: 22px;
+      background: white;
+      box-shadow: 0 30px 100px rgba(0,0,0,.35);
+      animation: scaleIn .3s ease;
+    }
+
+    .ecl-login-brand {
+      padding: 45px 38px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: white;
+      background:
+        radial-gradient(circle at 80% 15%, rgba(233,185,73,.2), transparent 30%),
+        linear-gradient(145deg,#0b1935,#17396c 65%,#10244b);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ecl-login-brand::after {
+      content: "";
+      position: absolute;
+      width: 330px;
+      height: 330px;
+      border: 1px solid rgba(233,185,73,.17);
+      border-radius: 50%;
+      right: -170px;
+      bottom: -130px;
+    }
+
+    .ecl-login-main-logo {
+      width: 105px;
+      height: 105px;
+      object-fit: contain;
+      background: white;
+      padding: 5px;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      margin-bottom: 23px;
+    }
+
+    .login-season {
+      display: inline-block;
+      color: var(--gold);
+      background: rgba(233,185,73,.1);
+      border: 1px solid rgba(233,185,73,.4);
+      border-radius: 30px;
+      padding: 7px 12px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+    }
+
+    .login-brand-content h2 {
+      color: white;
+      text-align: left;
+      font-size: 35px;
+      line-height: 1.2;
+      margin: 22px 0 12px;
+    }
+
+    .login-brand-content h2 span {
+      color: var(--gold);
+    }
+
+    .login-brand-content > p {
+      color: rgba(255,255,255,.75);
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .login-feature-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .login-feature-list div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: rgba(255,255,255,.9);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .login-feature-list span {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--navy);
+      background: var(--gold);
+      border-radius: 50%;
+    }
+
+    .login-brand-bottom {
+      color: rgba(255,255,255,.55);
+      font-size: 9px;
+      letter-spacing: 2px;
+      font-weight: 900;
+      padding-top: 20px;
+    }
+
+    .ecl-login-form-panel {
+      padding: 60px 42px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+
+    .ecl-login-form-panel .modal-close {
+      top: 15px;
+      right: 15px;
+    }
+
+    .login-heading {
+      margin-bottom: 22px;
+    }
+
+    .login-overline {
+      color: #bd8b1e;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 2px;
+    }
+
+    .login-heading h2 {
+      text-align: left;
+      font-size: 34px;
+      color: var(--navy);
+      margin: 7px 0 3px;
+    }
+
+    .login-heading p {
+      text-align: left;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .login-access-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #f7f9fc;
+      margin-bottom: 22px;
+    }
+
+    .login-access-icon {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: #e9eef8;
+    }
+
+    .login-access-info strong {
+      display: block;
+      color: var(--navy);
+      font-size: 11px;
+    }
+
+    .login-access-info small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    .ecl-login-form {
+      display: grid;
+      gap: 16px;
+    }
+
+    .login-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .login-input-group label {
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 1px;
+    }
+
+    .login-input-wrap {
+      min-height: 49px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border: 1px solid #dce3ed;
+      border-radius: 10px;
+      background: #fbfcfe;
+      transition: .25s ease;
+    }
+
+    .login-input-wrap:focus-within {
+      border-color: var(--navy3);
+      background: white;
+      box-shadow: 0 0 0 4px rgba(36,77,137,.09);
+    }
+
+    .login-input-wrap input {
+      width: 100%;
+      min-width: 0;
+      height: 47px;
+      padding: 0;
+      border: 0;
+      outline: none;
+      box-shadow: none !important;
+      background: transparent;
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .login-input-icon {
+      font-size: 15px;
+    }
+
+    .password-toggle {
+      border: 0;
+      background: transparent;
+      color: var(--navy3);
+      font-size: 10px;
+      font-weight: 900;
+      padding: 7px 2px;
+    }
+
+    .ecl-login-submit {
+      width: 100%;
+      min-height: 49px;
+      margin-top: 3px;
+      border: 0;
+      border-radius: 10px;
+    }
+
+    .login-security-note {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 9px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .login-mobile-logo {
+      display: none;
+    }
+
+    @media(max-width:760px) {
+      .mobile-menu-btn {
+        display: inline-flex;
       }
 
-      .portal-brand .ecl-logo {
-        width: 44px;
-        height: 44px;
+      .ecl-login-card {
+        width: min(460px,100%);
+        min-height: auto;
+        grid-template-columns: 1fr;
       }
 
-      .footer-brand .ecl-logo {
-        width: 44px;
-        height: 44px;
+      .ecl-login-brand {
+        display: none;
+      }
+
+      .ecl-login-form-panel {
+        padding: 55px 25px 25px;
+      }
+
+      .login-mobile-logo {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 17px;
+      }
+
+      .login-mobile-logo img {
+        width: 75px;
+        height: 75px;
+        object-fit: contain;
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        padding: 3px;
+      }
+
+      .login-heading {
+        text-align: center;
+      }
+
+      .login-heading h2,
+      .login-heading p {
+        text-align: center;
+      }
+    }
+
+    @media(max-width:380px) {
+      .ecl-login-form-panel {
+        padding: 48px 17px 22px;
       }
     }
   </style>
@@ -92,19 +409,16 @@
 
 <body>
 
-<!-- =====================================================
-     HEADER
-===================================================== -->
+<!-- HEADER -->
 
 <header class="top">
 
-  <a href="#home" class="brand"
-     onclick="showPublic();return false;">
+  <a href="#home" class="brand" onclick="showPublic();return false;">
 
     <img
       class="logo ecl-logo"
       src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
-      alt="Ekalavya Champions League Logo"
+      alt="ECL Logo"
       width="58"
       height="58">
 
@@ -116,25 +430,18 @@
   </a>
 
   <nav id="publicNav">
-
     <a href="#home" onclick="showPublic()">Home</a>
     <a href="#events" onclick="showPublic()">Events</a>
     <a href="#leaderboard" onclick="showPublic()">Leaderboard</a>
     <a href="#gallery" onclick="showPublic()">Gallery</a>
     <a href="#notices" onclick="showPublic()">Notices</a>
-
   </nav>
 
   <div class="header-actions">
 
-    <span id="sync" class="sync-status">
-      Connecting...
-    </span>
+    <span id="sync" class="sync-status loading">Connecting...</span>
 
-    <button
-      class="btn btn-primary"
-      type="button"
-      onclick="openLogin()">
+    <button class="btn btn-primary" type="button" onclick="openLogin()">
       Login
     </button>
 
@@ -143,9 +450,7 @@
 </header>
 
 
-<!-- =====================================================
-     PUBLIC WEBSITE
-===================================================== -->
+<!-- PUBLIC WEBSITE -->
 
 <main id="publicSite">
 
@@ -155,9 +460,7 @@
 
     <div class="hero-content">
 
-      <span class="eyebrow">
-        EKALAVYA CLASSES PRESENTS
-      </span>
+      <span class="eyebrow">EKALAVYA CLASSES PRESENTS</span>
 
       <h1>
         EKALAVYA
@@ -174,39 +477,21 @@
 
       <div class="hero-actions">
 
-        <button
-          class="btn btn-primary"
-          type="button"
+        <button class="btn btn-primary" type="button"
           onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">
           Explore Events
         </button>
 
-        <button
-          class="btn btn-outline"
-          type="button"
-          onclick="openLogin()">
+        <button class="btn btn-outline" type="button" onclick="openLogin()">
           Student Login
         </button>
 
       </div>
 
       <div class="hero-meta">
-
-        <div>
-          <strong>06</strong>
-          <span>Teams</span>
-        </div>
-
-        <div>
-          <strong>05</strong>
-          <span>Events</span>
-        </div>
-
-        <div>
-          <strong>30</strong>
-          <span>Participants</span>
-        </div>
-
+        <div><strong>06</strong><span>Teams</span></div>
+        <div><strong>05</strong><span>Events</span></div>
+        <div><strong>30</strong><span>Participants</span></div>
       </div>
 
     </div>
@@ -222,8 +507,7 @@
       <div class="hero-orbit orbit-two"></div>
 
       <div class="hero-stamp">
-        ECL<br>
-        2026–27
+        ECL<br>2026–27
       </div>
 
     </div>
@@ -234,17 +518,13 @@
   <!-- TICKER -->
 
   <div class="ticker">
-
     <div class="ticker-track">
-
       <span>🏆 EKALAVYA CHAMPIONS LEAGUE</span>
       <span>⚡ SIX TEAMS ONE CHAMPION</span>
       <span>🔥 SHOW YOUR TALENT</span>
       <span>🎯 PLAY WITH DISCIPLINE</span>
       <span>🏆 EKALAVYA CHAMPIONS LEAGUE</span>
-
     </div>
-
   </div>
 
 
@@ -253,24 +533,15 @@
   <section class="section" id="events">
 
     <div class="section-heading">
-
       <div>
-        <span class="eyebrow">COMPETITION</span>
+        <span class="section-kicker">COMPETITION</span>
         <h2>Our Events</h2>
-
-        <p>
-          ECL Season 2026–27 के सभी प्रमुख कार्यक्रम।
-        </p>
+        <p>ECL Season 2026–27 के सभी प्रमुख कार्यक्रम।</p>
       </div>
-
     </div>
 
     <div id="publicEvents" class="events-grid">
-
-      <div class="loading-card">
-        Loading events...
-      </div>
-
+      <div class="loading-card">Loading events...</div>
     </div>
 
   </section>
@@ -281,24 +552,15 @@
   <section class="section teams-section">
 
     <div class="section-heading">
-
       <div>
-        <span class="eyebrow">TEAM SPIRIT</span>
+        <span class="section-kicker">TEAM SPIRIT</span>
         <h2>Meet The Teams</h2>
-
-        <p>
-          छह टीमें, एक लक्ष्य — Champion बनना।
-        </p>
+        <p>छह टीमें, एक लक्ष्य — Champion बनना।</p>
       </div>
-
     </div>
 
     <div id="publicTeams" class="teams-grid">
-
-      <div class="loading-card">
-        Loading teams...
-      </div>
-
+      <div class="loading-card">Loading teams...</div>
     </div>
 
   </section>
@@ -306,28 +568,18 @@
 
   <!-- LEADERBOARD -->
 
-  <section class="section leaderboard-section"
-           id="leaderboard">
+  <section class="section leaderboard-section" id="leaderboard">
 
     <div class="section-heading">
-
       <div>
-        <span class="eyebrow">LIVE PERFORMANCE</span>
+        <span class="section-kicker">LIVE PERFORMANCE</span>
         <h2>Championship Leaderboard</h2>
-
-        <p>
-          टीमों की कुल उपलब्धियों और अंकों की स्थिति।
-        </p>
+        <p>टीमों की कुल उपलब्धियों और अंकों की स्थिति।</p>
       </div>
-
     </div>
 
     <div id="publicLeaderboard">
-
-      <div class="loading-card">
-        Loading leaderboard...
-      </div>
-
+      <div class="loading-card">Loading leaderboard...</div>
     </div>
 
   </section>
@@ -338,24 +590,15 @@
   <section class="section" id="gallery">
 
     <div class="section-heading">
-
       <div>
-        <span class="eyebrow">MEMORIES</span>
+        <span class="section-kicker">MEMORIES</span>
         <h2>ECL Gallery</h2>
-
-        <p>
-          प्रतियोगिताओं और कार्यक्रमों की झलकियाँ।
-        </p>
+        <p>प्रतियोगिताओं और कार्यक्रमों की झलकियाँ।</p>
       </div>
-
     </div>
 
     <div id="publicGallery" class="gallery-grid">
-
-      <div class="loading-card">
-        Loading gallery...
-      </div>
-
+      <div class="loading-card">Loading gallery...</div>
     </div>
 
   </section>
@@ -366,24 +609,15 @@
   <section class="section notices-section" id="notices">
 
     <div class="section-heading">
-
       <div>
-        <span class="eyebrow">ANNOUNCEMENTS</span>
+        <span class="section-kicker">ANNOUNCEMENTS</span>
         <h2>Latest Notices</h2>
-
-        <p>
-          ECL से जुड़ी महत्वपूर्ण सूचनाएँ।
-        </p>
+        <p>ECL से जुड़ी महत्वपूर्ण सूचनाएँ।</p>
       </div>
-
     </div>
 
     <div id="publicNotices" class="notices-grid">
-
-      <div class="loading-card">
-        Loading notices...
-      </div>
-
+      <div class="loading-card">Loading notices...</div>
     </div>
 
   </section>
@@ -397,9 +631,7 @@
 
       <span class="eyebrow">ABOUT ECL</span>
 
-      <h2>
-        Learn. Participate. Compete. Win.
-      </h2>
+      <h2>Learn. Participate. Compete. Win.</h2>
 
       <p>
         Ekalavya Champions League का उद्देश्य विद्यार्थियों
@@ -407,9 +639,7 @@
         आत्मविश्वास को विकसित करना है।
       </p>
 
-      <strong>
-        Organised by Ekalavya Classes
-      </strong>
+      <strong>Organised by Ekalavya Classes</strong>
 
       <p>
         Chakoli, Near Shiv Mandir,
@@ -423,9 +653,7 @@
 </main>
 
 
-<!-- =====================================================
-     ADMIN / STUDENT PORTAL
-===================================================== -->
+<!-- ADMIN / STUDENT PORTAL -->
 
 <div id="portal" class="portal hidden">
 
@@ -447,39 +675,21 @@
 
     </div>
 
-
     <div class="portal-user">
 
-      <div class="user-avatar">
-        👤
-      </div>
+      <div class="user-avatar">👤</div>
 
       <div>
-
-        <strong id="portalUserName">
-          User
-        </strong>
-
-        <small id="portalUserId">
-          Login ID
-        </small>
-
+        <strong id="portalUserName">User</strong>
+        <small id="portalUserId">Login ID</small>
       </div>
 
     </div>
 
-
     <nav id="portalNav"></nav>
 
-
-    <button
-      class="btn btn-logout"
-      type="button"
-      onclick="logout()">
-
-      <span>↪</span>
-      Logout
-
+    <button class="btn btn-logout" type="button" onclick="logout()">
+      <span>↪</span> Logout
     </button>
 
   </aside>
@@ -489,8 +699,7 @@
 
     <div class="portal-topbar">
 
-      <button
-        class="mobile-menu-btn"
+      <button class="mobile-menu-btn"
         type="button"
         onclick="togglePortalMenu()"
         aria-label="Toggle portal menu">
@@ -498,25 +707,15 @@
       </button>
 
       <div>
-
-        <span class="eyebrow">
-          EKALAVYA CHAMPIONS LEAGUE
-        </span>
-
-        <h1 id="portalTitle">
-          Dashboard
-        </h1>
-
+        <span class="eyebrow">EKALAVYA CHAMPIONS LEAGUE</span>
+        <h1 id="portalTitle">Dashboard</h1>
       </div>
 
       <div class="portal-top-actions">
 
-        <span id="portalSync" class="sync-status">
-          Connecting...
-        </span>
+        <span id="portalSync" class="sync-status loading">Connecting...</span>
 
-        <button
-          class="btn btn-outline"
+        <button class="btn btn-outline"
           type="button"
           onclick="refreshSheet()">
           ↻ Refresh
@@ -526,13 +725,8 @@
 
     </div>
 
-
     <div id="portalContent" class="portal-content">
-
-      <div class="loading-card">
-        Loading dashboard...
-      </div>
-
+      <div class="loading-card">Loading dashboard...</div>
     </div>
 
   </main>
@@ -540,98 +734,178 @@
 </div>
 
 
-<!-- =====================================================
-     LOGIN MODAL
-===================================================== -->
+<!-- PREMIUM LOGIN MODAL -->
 
 <div id="loginModal" class="modal hidden">
 
-  <div
-    class="modal-backdrop"
-    onclick="closeLogin()">
-  </div>
+  <div class="modal-backdrop" onclick="closeLogin()"></div>
 
+  <div class="ecl-login-card">
 
-  <div class="modal-card">
-
-    <button
-      class="modal-close"
+    <button class="modal-close"
       type="button"
       onclick="closeLogin()"
       aria-label="Close login">
       ×
     </button>
 
+    <!-- LEFT BRAND PANEL -->
 
-    <img
-      class="login-logo ecl-logo"
-      src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
-      alt="Ekalavya Champions League Logo"
-      width="100"
-      height="100">
+    <div class="ecl-login-brand">
 
+      <div class="login-brand-content">
 
-    <span class="eyebrow">
-      WELCOME BACK
-    </span>
+        <img
+          class="ecl-login-main-logo"
+          src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
+          alt="ECL Logo">
 
+        <span class="login-season">SEASON 2026–27</span>
 
-    <h2>ECL Login Portal</h2>
+        <h2>
+          WELCOME TO<br>
+          <span>ECL PORTAL</span>
+        </h2>
 
-    <p>
-      अपना Login ID और Password दर्ज करें।
-    </p>
+        <p>
+          प्रतिभा, अनुशासन और टीमवर्क के साथ
+          अपनी Champions League Journey शुरू करें।
+        </p>
 
+        <div class="login-feature-list">
+          <div><span>✓</span> Student Dashboard</div>
+          <div><span>✓</span> Live Performance & Scores</div>
+          <div><span>✓</span> Events & Announcements</div>
+          <div><span>✓</span> Admin Management Portal</div>
+        </div>
 
-    <form id="loginForm" onsubmit="login(event)">
+      </div>
 
-      <label for="loginId">
-        Login ID
-      </label>
+      <div class="login-brand-bottom">
+        POWERED BY EKALAVYA CLASSES
+      </div>
 
-      <input
-        type="text"
-        id="loginId"
-        name="username"
-        placeholder="Enter Login ID"
-        autocomplete="username"
-        required
-        maxlength="60">
-
-
-      <label for="loginPass">
-        Password
-      </label>
-
-      <input
-        type="password"
-        id="loginPass"
-        name="password"
-        placeholder="Enter Password"
-        autocomplete="current-password"
-        required
-        maxlength="200">
+    </div>
 
 
-      <div
-        id="loginError"
-        class="login-error"
-        role="alert">
+    <!-- RIGHT LOGIN FORM -->
+
+    <div class="ecl-login-form-panel">
+
+      <div class="login-mobile-logo">
+        <img
+          src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
+          alt="ECL Logo">
+      </div>
+
+      <div class="login-heading">
+
+        <span class="login-overline">ACCOUNT ACCESS</span>
+
+        <h2>Sign In</h2>
+
+        <p>अपने ECL Account में Login करें।</p>
+
       </div>
 
 
-      <button
-        type="submit"
-        id="loginSubmit"
-        class="btn btn-primary btn-block">
-        Login to ECL
-      </button>
+      <div class="login-access-info">
 
-    </form>
+        <div class="login-access-icon">🔐</div>
+
+        <div>
+          <strong>Admin & Student Access</strong>
+          <small>अपनी जारी की गई Login ID का उपयोग करें।</small>
+        </div>
+
+      </div>
 
 
-    <div class="login-footer">
-      Secure Student & Admin Portal
+      <form id="loginForm" class="ecl-login-form"
+        onsubmit="login(event)">
+
+        <div class="login-input-group">
+
+          <label for="loginId">LOGIN ID</label>
+
+          <div class="login-input-wrap">
+
+            <span class="login-input-icon">👤</span>
+
+            <input
+              type="text"
+              id="loginId"
+              name="username"
+              placeholder="अपनी Login ID दर्ज करें"
+              autocomplete="username"
+              maxlength="60"
+              required>
+
+          </div>
+
+        </div>
+
+
+        <div class="login-input-group">
+
+          <label for="loginPass">PASSWORD</label>
+
+          <div class="login-input-wrap">
+
+            <span class="login-input-icon">🔑</span>
+
+            <input
+              type="password"
+              id="loginPass"
+              name="password"
+              placeholder="अपना Password दर्ज करें"
+              autocomplete="current-password"
+              maxlength="200"
+              required>
+
+            <button
+              type="button"
+              class="password-toggle"
+              onclick="toggleECLPassword()"
+              aria-label="Show or hide password">
+              Show
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <div
+          id="loginError"
+          class="login-error"
+          role="alert"
+          aria-live="polite">
+        </div>
+
+
+        <button
+          type="submit"
+          id="loginSubmit"
+          class="btn btn-primary ecl-login-submit">
+
+          <span>Login to ECL</span>
+          <span>→</span>
+
+        </button>
+
+      </form>
+
+
+      <div class="login-security-note">
+        <span>🛡️</span>
+        <span>Your account is protected by ECL authentication.</span>
+      </div>
+
+      <div class="login-footer">
+        © 2026–27 Ekalavya Champions League
+      </div>
+
     </div>
 
   </div>
@@ -639,9 +913,7 @@
 </div>
 
 
-<!-- =====================================================
-     GOOGLE APPS SCRIPT BRIDGE
-===================================================== -->
+<!-- GOOGLE APPS SCRIPT BACKEND BRIDGE -->
 
 <iframe
   id="eclBridge"
@@ -649,20 +921,18 @@
   aria-hidden="true"
   tabindex="-1"
   style="
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-    pointer-events: none;
-    border: 0;
-    left: -9999px;
+    position:absolute;
+    width:1px;
+    height:1px;
+    opacity:0;
+    pointer-events:none;
+    border:0;
+    left:-9999px;
   ">
 </iframe>
 
 
-<!-- =====================================================
-     FOOTER
-===================================================== -->
+<!-- FOOTER -->
 
 <footer class="footer">
 
@@ -676,33 +946,20 @@
       height="52">
 
     <div>
-
       <strong>EKALAVYA CHAMPIONS LEAGUE</strong>
-
-      <p>
-        Ekalavya Classes
-      </p>
-
+      <p>Ekalavya Classes</p>
     </div>
 
   </div>
 
+  <p>© 2026–27 Ekalavya Champions League. All Rights Reserved.</p>
 
-  <p>
-    © 2026–27 Ekalavya Champions League.
-    All Rights Reserved.
-  </p>
-
-  <p>
-    Designed & Managed by Ekalavya Classes.
-  </p>
+  <p>Designed & Managed by Ekalavya Classes.</p>
 
 </footer>
 
 
-<!-- =====================================================
-     CONFIGURATION
-===================================================== -->
+<!-- CONFIGURATION -->
 
 <script>
 
@@ -722,9 +979,28 @@ window.ECL_CONFIG = Object.freeze({
 </script>
 
 
-<!-- =====================================================
-     JAVASCRIPT
-===================================================== -->
+<!-- LOGIN PASSWORD VISIBILITY -->
+
+<script>
+
+function toggleECLPassword() {
+
+  const field = document.getElementById("loginPass");
+  const button = document.querySelector(".password-toggle");
+
+  if (!field || !button) return;
+
+  const show = field.type === "password";
+
+  field.type = show ? "text" : "password";
+  button.textContent = show ? "Hide" : "Show";
+
+}
+
+</script>
+
+
+<!-- MAIN JAVASCRIPT -->
 
 <script src="./app.js"></script>
 
