@@ -1,392 +1,677 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="hi">
 
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#10244b">
+  <meta charset="UTF-8">
 
-    <meta name="description"
-        content="Ekalavya Champions League - Talent, teamwork and determination. Ekalavya Classes presents ECL Season 2026-27.">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
-    <title>Ekalavya Champions League | ECL</title>
+  <meta name="theme-color" content="#10244b">
 
-    <link rel="icon" href="./ecl-logo.webp" type="image/webp">
-    <link rel="stylesheet" href="./style.css">
+  <meta name="description"
+        content="Ekalavya Champions League 2026-27 - Ekalavya Classes">
+
+  <title>Ekalavya Champions League | ECL</title>
+
+  <link rel="stylesheet" href="./style.css">
+
 </head>
 
 <body>
 
-<!-- ================= HEADER ================= -->
+<!-- =====================================================
+     HEADER
+===================================================== -->
 
 <header class="top">
 
-    <a class="brand" href="#home" onclick="showPublic()">
+  <a href="#" class="brand" onclick="showPublic();return false;">
 
-        <span class="logo">
-            <img src="./ecl-logo.webp"
-                 alt="Ekalavya Champions League Logo">
-        </span>
+    <div class="logo">ECL</div>
 
-        <span>
-            <b>EKALAVYA CHAMPIONS LEAGUE</b>
-            <small>EKALAVYA CLASSES • DREAM · LEARN · COMPETE · WIN</small>
-        </span>
-
-    </a>
-
-    <nav id="publicNav">
-        <a href="#home">Home</a>
-        <a href="#eventsPublic">Events</a>
-        <a href="#leaderboardPublic">Leaderboard</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#notices">Notices</a>
-    </nav>
-
-    <div class="top-actions">
-        <span id="sync">Online-ready</span>
-        <button class="btn gold" onclick="openLogin()">Login</button>
+    <div class="brand-text">
+      <strong>EKALAVYA</strong>
+      <span>CHAMPIONS LEAGUE</span>
     </div>
+
+  </a>
+
+
+  <nav id="publicNav">
+
+    <a href="#home" onclick="showPublic()">Home</a>
+
+    <a href="#events" onclick="showPublic()">Events</a>
+
+    <a href="#leaderboard" onclick="showPublic()">Leaderboard</a>
+
+    <a href="#gallery" onclick="showPublic()">Gallery</a>
+
+    <a href="#notices" onclick="showPublic()">Notices</a>
+
+  </nav>
+
+
+  <div class="header-actions">
+
+    <span id="sync" class="sync-status">
+      Connecting...
+    </span>
+
+    <button
+      class="btn btn-primary"
+      type="button"
+      onclick="openLogin()">
+
+      Login
+
+    </button>
+
+  </div>
 
 </header>
 
 
-<!-- ================= PUBLIC WEBSITE ================= -->
+<!-- =====================================================
+     PUBLIC WEBSITE
+===================================================== -->
 
 <main id="publicSite">
 
-    <!-- HERO SECTION -->
+  <!-- HERO -->
 
-    <section class="hero" id="home">
+  <section class="hero" id="home">
 
-        <div class="hero-copy">
+    <div class="hero-content">
 
-            <span class="eyebrow">
-                EKALAVYA CLASSES PRESENTS
-            </span>
+      <span class="eyebrow">
+        EKALAVYA CLASSES PRESENTS
+      </span>
 
-            <h1>
-                EKALAVYA<br>
-                <em>CHAMPIONS LEAGUE</em>
-            </h1>
+      <h1>
+        EKALAVYA
+        <span>CHAMPIONS</span>
+        LEAGUE
+      </h1>
 
-            <p>
-                Talent, teamwork aur determination ka celebration.
-                Six teams. One championship. A legacy of excellence.
-            </p>
+      <h2>
+        Season 2026–27
+      </h2>
 
-            <div class="actions">
+      <p>
+        प्रतिभा, अनुशासन, सहयोग और जीत का महोत्सव।
+        आइए मिलकर बनाएं एक यादगार Champions League!
+      </p>
 
-                <a class="btn gold" href="#eventsPublic">
-                    Explore Events ↓
-                </a>
+      <div class="hero-actions">
 
-                <button class="btn outline" onclick="openLogin()">
-                    Student / Admin Login
-                </button>
+        <button
+          class="btn btn-primary"
+          onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">
 
-            </div>
+          Explore Events
 
-            <div class="hero-meta">
-                <span>🏆 6 Teams</span>
-                <span>👥 30 Participants</span>
-                <span>⭐ One Champion</span>
-            </div>
+        </button>
 
+        <button
+          class="btn btn-outline"
+          onclick="openLogin()">
+
+          Student Login
+
+        </button>
+
+      </div>
+
+      <div class="hero-meta">
+
+        <div>
+          <strong>06</strong>
+          <span>Teams</span>
         </div>
 
-        <div class="hero-art">
-
-            <div class="orbit orbit1"></div>
-            <div class="orbit orbit2"></div>
-
-            <div class="trophy">🏆</div>
-
-            <div class="hero-stamp">
-                ECL
-                <br>
-                <small>SEASON 2026–27</small>
-            </div>
-
+        <div>
+          <strong>05</strong>
+          <span>Events</span>
         </div>
 
-    </section>
-
-
-    <!-- TICKER -->
-
-    <section class="ticker">
-
-        <span>⚡ TEAM SPIRIT</span>
-        <span>★ DISCIPLINE</span>
-        <span>⚡ CREATIVITY</span>
-        <span>★ EXCELLENCE</span>
-        <span>⚡ CHAMPIONSHIP</span>
-
-    </section>
-
-
-    <!-- EVENTS SECTION -->
-
-    <section class="section" id="eventsPublic">
-
-        <div class="section-head">
-
-            <div>
-                <span class="eyebrow">WHAT'S HAPPENING</span>
-                <h2>Championship Events</h2>
-            </div>
-
-            <span class="muted">
-                ECL Season 2026–27
-            </span>
-
+        <div>
+          <strong>30</strong>
+          <span>Participants</span>
         </div>
 
-        <div id="publicEvents" class="event-grid">
+      </div>
 
-            <div class="empty">
-                Events will appear here.
-            </div>
-
-        </div>
-
-    </section>
+    </div>
 
 
-    <!-- LEADERBOARD SECTION -->
+    <div class="hero-visual">
 
-    <section class="section dark-section" id="leaderboardPublic">
+      <div class="trophy-wrap">
 
-        <div class="section-head">
+        <div class="trophy">🏆</div>
 
-            <div>
-                <span class="eyebrow">THE RACE TO GLORY</span>
-                <h2>Live Team Leaderboard</h2>
-            </div>
+        <div class="trophy-glow"></div>
 
-            <span class="live-pill">
-                ● LIVE SCORES
-            </span>
+      </div>
 
-        </div>
+      <div class="hero-orbit orbit-one"></div>
 
-        <div id="publicLeaderboard">
+      <div class="hero-orbit orbit-two"></div>
 
-            <div class="empty">
-                Leaderboard will appear here.
-            </div>
+      <div class="hero-stamp">
+        ECL<br>
+        2026–27
+      </div>
 
-        </div>
+    </div>
 
-    </section>
+  </section>
 
 
-    <!-- GALLERY SECTION -->
+  <!-- TICKER -->
 
-    <section class="section" id="gallery">
+  <div class="ticker">
 
-        <div class="section-head">
+    <div class="ticker-track">
 
-            <div>
-                <span class="eyebrow">MOMENTS THAT MATTER</span>
-                <h2>Photo & Video Gallery</h2>
-            </div>
+      <span>🏆 EKALAVYA CHAMPIONS LEAGUE</span>
 
-        </div>
+      <span>⚡ SIX TEAMS ONE CHAMPION</span>
 
-        <div id="publicGallery" class="gallery-grid">
+      <span>🔥 SHOW YOUR TALENT</span>
 
-            <div class="empty">
-                Gallery updates will appear here.
-            </div>
+      <span>🎯 PLAY WITH DISCIPLINE</span>
 
-        </div>
+      <span>🏆 EKALAVYA CHAMPIONS LEAGUE</span>
 
-    </section>
+    </div>
+
+  </div>
 
 
-    <!-- NOTICES SECTION -->
+  <!-- EVENTS -->
 
-    <section class="section notices-section" id="notices">
+  <section class="section" id="events">
 
-        <div class="section-head">
+    <div class="section-heading">
 
-            <div>
-                <span class="eyebrow">STAY UPDATED</span>
-                <h2>Latest Announcements</h2>
-            </div>
+      <div>
 
-        </div>
+        <span class="eyebrow">COMPETITION</span>
 
-        <div id="publicNotices" class="notice-list">
+        <h2>Our Events</h2>
 
-            <div class="empty">
-                No announcements available.
-            </div>
+        <p>
+          ECL Season 2026–27 के सभी प्रमुख कार्यक्रम।
+        </p>
 
-        </div>
+      </div>
 
-    </section>
+    </div>
+
+    <div id="publicEvents" class="events-grid">
+
+      <div class="loading-card">
+        Loading events...
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- TEAMS -->
+
+  <section class="section teams-section">
+
+    <div class="section-heading">
+
+      <div>
+
+        <span class="eyebrow">TEAM SPIRIT</span>
+
+        <h2>Meet The Teams</h2>
+
+        <p>
+          छह टीमें, एक लक्ष्य — Champion बनना।
+        </p>
+
+      </div>
+
+    </div>
+
+    <div id="publicTeams" class="teams-grid">
+
+      <div class="loading-card">
+        Loading teams...
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- LEADERBOARD -->
+
+  <section class="section leaderboard-section"
+           id="leaderboard">
+
+    <div class="section-heading">
+
+      <div>
+
+        <span class="eyebrow">LIVE PERFORMANCE</span>
+
+        <h2>Championship Leaderboard</h2>
+
+        <p>
+          टीमों की कुल उपलब्धियों और अंकों की स्थिति।
+        </p>
+
+      </div>
+
+    </div>
+
+    <div id="publicLeaderboard">
+
+      <div class="loading-card">
+        Loading leaderboard...
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- GALLERY -->
+
+  <section class="section" id="gallery">
+
+    <div class="section-heading">
+
+      <div>
+
+        <span class="eyebrow">MEMORIES</span>
+
+        <h2>ECL Gallery</h2>
+
+        <p>
+          प्रतियोगिताओं और कार्यक्रमों की झलकियाँ।
+        </p>
+
+      </div>
+
+    </div>
+
+    <div id="publicGallery" class="gallery-grid">
+
+      <div class="loading-card">
+        Loading gallery...
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- NOTICES -->
+
+  <section class="section notices-section" id="notices">
+
+    <div class="section-heading">
+
+      <div>
+
+        <span class="eyebrow">ANNOUNCEMENTS</span>
+
+        <h2>Latest Notices</h2>
+
+        <p>
+          ECL से जुड़ी महत्वपूर्ण सूचनाएँ।
+        </p>
+
+      </div>
+
+    </div>
+
+    <div id="publicNotices" class="notices-grid">
+
+      <div class="loading-card">
+        Loading notices...
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- ABOUT -->
+
+  <section class="section about-section">
+
+    <div class="about-card">
+
+      <span class="eyebrow">
+        ABOUT ECL
+      </span>
+
+      <h2>
+        Learn. Participate. Compete. Win.
+      </h2>
+
+      <p>
+        Ekalavya Champions League का उद्देश्य विद्यार्थियों
+        में नेतृत्व, रचनात्मकता, टीमवर्क, अनुशासन और
+        आत्मविश्वास को विकसित करना है।
+      </p>
+
+      <strong>
+        Organised by Ekalavya Classes
+      </strong>
+
+      <p>
+        Chakoli, Near Shiv Mandir,
+        Mahua–Desari Road, Vaishali, Bihar
+      </p>
+
+    </div>
+
+  </section>
 
 </main>
 
 
-<!-- ================= ADMIN / STUDENT PORTAL ================= -->
+<!-- =====================================================
+     ADMIN / STUDENT PORTAL
+===================================================== -->
 
-<div id="portal" class="portal" hidden>
+<div id="portal" class="portal hidden">
 
-    <aside class="portal-side">
+  <aside class="portal-side">
 
-        <div class="portal-brand">
+    <div class="portal-brand">
 
-            <span class="logo">
-                <img src="./ecl-logo.webp"
-                     alt="Ekalavya Champions League Logo">
-            </span>
+      <div class="logo">ECL</div>
 
-            <b id="portalRole">
-                CONTROL ROOM
-            </b>
-
-        </div>
-
-        <div id="portalNav"></div>
-
-        <button class="nav logout" onclick="logout()">
-            ↪ Logout
-        </button>
-
-    </aside>
-
-
-    <section class="portal-main">
-
-        <div class="portal-top">
-
-            <div>
-
-                <span class="eyebrow">
-                    EKALAVYA CHAMPIONS LEAGUE
-                </span>
-
-                <h1 id="portalTitle">
-                    Dashboard
-                </h1>
-
-            </div>
-
-            <button class="btn pale" onclick="showPublic()">
-                ↗ Public website
-            </button>
-
-        </div>
-
-        <div id="portalContent"></div>
-
-    </section>
-
-</div>
-
-
-<!-- ================= LOGIN MODAL ================= -->
-
-<div class="modal-backdrop" id="loginModal" hidden>
-
-    <div class="modal">
-
-        <button class="modal-x"
-                type="button"
-                onclick="closeLogin()">
-            ×
-        </button>
-
-        <span class="eyebrow">
-            WELCOME TO ECL
-        </span>
-
-        <h2>Portal Login</h2>
-
-        <p class="muted">
-            Use the ID and password provided by ECL Admin.
-        </p>
-
-        <form onsubmit="login(event)">
-
-            <label>
-                Student ID / Admin ID
-
-                <input
-                    id="loginId"
-                    type="text"
-                    autocomplete="username"
-                    required
-                    placeholder="Enter your ID">
-            </label>
-
-            <label>
-                Password
-
-                <input
-                    id="loginPass"
-                    type="password"
-                    autocomplete="current-password"
-                    required
-                    placeholder="Enter password">
-            </label>
-
-            <button class="btn full" type="submit">
-                Secure Login →
-            </button>
-
-        </form>
-
-        <p class="mini">
-            Student self-registration is disabled.
-            Contact ECL Admin for login credentials.
-        </p>
-
-        <div id="loginError" class="error"></div>
+      <div>
+        <strong>ECL PORTAL</strong>
+        <small id="portalRole">USER</small>
+      </div>
 
     </div>
 
+
+    <div class="portal-user">
+
+      <div class="user-avatar">
+        👤
+      </div>
+
+      <div>
+
+        <strong id="portalUserName">
+          User
+        </strong>
+
+        <small id="portalUserId">
+          Login ID
+        </small>
+
+      </div>
+
+    </div>
+
+
+    <nav id="portalNav"></nav>
+
+
+    <button
+      class="btn btn-logout"
+      onclick="logout()">
+
+      <span>↪</span>
+      Logout
+
+    </button>
+
+  </aside>
+
+
+  <main class="portal-main">
+
+    <div class="portal-topbar">
+
+      <button
+        class="mobile-menu-btn"
+        onclick="togglePortalMenu()">
+
+        ☰
+
+      </button>
+
+      <div>
+
+        <span class="eyebrow">
+          EKALAVYA CHAMPIONS LEAGUE
+        </span>
+
+        <h1 id="portalTitle">
+          Dashboard
+        </h1>
+
+      </div>
+
+      <div class="portal-top-actions">
+
+        <span id="portalSync" class="sync-status">
+          Online
+        </span>
+
+        <button
+          class="btn btn-outline"
+          onclick="refreshSheet()">
+
+          ↻ Refresh
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <div id="portalContent" class="portal-content">
+
+      <div class="loading-card">
+        Loading dashboard...
+      </div>
+
+    </div>
+
+  </main>
+
 </div>
 
 
-<!-- ================= FOOTER ================= -->
+<!-- =====================================================
+     LOGIN MODAL
+===================================================== -->
 
-<footer>
-    © 2026 ECL • Ekalavya Classes • All rights reserved.
+<div id="loginModal" class="modal hidden">
+
+  <div class="modal-backdrop"
+       onclick="closeLogin()">
+  </div>
+
+
+  <div class="modal-card">
+
+    <button
+      class="modal-close"
+      onclick="closeLogin()">
+
+      ×
+
+    </button>
+
+
+    <div class="login-logo">
+      ECL
+    </div>
+
+
+    <span class="eyebrow">
+      WELCOME BACK
+    </span>
+
+
+    <h2>ECL Login Portal</h2>
+
+    <p>
+      अपना Login ID और Password दर्ज करें।
+    </p>
+
+
+    <form id="loginForm" onsubmit="login(event)">
+
+      <label for="loginId">
+        Login ID
+      </label>
+
+      <input
+        type="text"
+        id="loginId"
+        name="username"
+        placeholder="Enter Login ID"
+        autocomplete="username"
+        required
+        maxlength="60">
+
+
+      <label for="loginPass">
+        Password
+      </label>
+
+      <input
+        type="password"
+        id="loginPass"
+        name="password"
+        placeholder="Enter Password"
+        autocomplete="current-password"
+        required
+        maxlength="200">
+
+
+      <div id="loginError"
+           class="login-error"
+           role="alert">
+      </div>
+
+
+      <button
+        type="submit"
+        id="loginSubmit"
+        class="btn btn-primary btn-block">
+
+        Login to ECL
+
+      </button>
+
+    </form>
+
+
+    <div class="login-footer">
+      Secure Student & Admin Portal
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- =====================================================
+     GOOGLE APPS SCRIPT BRIDGE
+===================================================== -->
+
+<iframe
+  id="eclBridge"
+  title="ECL Backend Connection"
+  aria-hidden="true"
+  tabindex="-1"
+  style="
+    position:absolute;
+    width:1px;
+    height:1px;
+    opacity:0;
+    pointer-events:none;
+    border:0;
+    left:-9999px;
+  ">
+</iframe>
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer class="footer">
+
+  <div class="footer-brand">
+
+    <div class="logo">ECL</div>
+
+    <div>
+
+      <strong>EKALAVYA CHAMPIONS LEAGUE</strong>
+
+      <p>
+        Ekalavya Classes
+      </p>
+
+    </div>
+
+  </div>
+
+
+  <p>
+    © 2026–27 Ekalavya Champions League.
+    All Rights Reserved.
+  </p>
+
+  <p>
+    Designed & Managed by Ekalavya Classes.
+  </p>
+
 </footer>
 
 
-<!-- ================= BACKEND CONFIGURATION ================= -->
+<!-- =====================================================
+     CONFIGURATION
+===================================================== -->
 
 <script>
-    /*
-      ECL CENTRAL BACKEND CONFIGURATION
 
-      1. Google Apps Script Web App URL yahan paste karein.
-      2. Nayi Access Key yahan configure karein.
-      3. Is configuration ko app.js mein dobara set karne ki zarurat nahi.
+window.ECL_CONFIG = Object.freeze({
 
-      NOTE:
-      Frontend mein rakhi Access Key public source code se dekhi ja sakti hai.
-      Sensitive student data ke liye server-side authentication zaroori hai.
-    */
+  API_URL: "PASTE_YOUR_DEPLOYED_APPS_SCRIPT_WEB_APP_URL",
 
-    window.ECL_CONFIG = Object.freeze({
+  BRIDGE_URL:
+    "PASTE_YOUR_DEPLOYED_APPS_SCRIPT_WEB_APP_URL?bridge=1",
 
-        API_URL: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL",
+  WEBSITE_ORIGIN:
+    "https://ranjeet1819.github.io"
 
-        ACCESS_KEY: "SET_YOUR_NEW_ACCESS_KEY"
+});
 
-    });
 </script>
 
 
-<!-- ================= JAVASCRIPT ================= -->
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
 
 <script src="./app.js"></script>
 
