@@ -1,21 +1,92 @@
-
+```html
 <!DOCTYPE html>
 <html lang="hi">
 
 <head>
   <meta charset="UTF-8">
-
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10244b">
-
-  <meta name="description"
-        content="Ekalavya Champions League 2026-27 - Ekalavya Classes">
+  <meta name="description" content="Ekalavya Champions League 2026-27 - Ekalavya Classes">
 
   <title>Ekalavya Champions League | ECL</title>
 
+  <!-- Website Logo -->
+  <link rel="icon" type="image/webp"
+        href="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp">
+
+  <link rel="preload" as="image"
+        href="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp">
+
   <link rel="stylesheet" href="./style.css">
+
+  <!-- ECL LOGO STYLE -->
+  <style>
+    .ecl-logo {
+      width: 58px;
+      height: 58px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+      border-radius: 50%;
+    }
+
+    .brand .ecl-logo {
+      width: 58px;
+      height: 58px;
+    }
+
+    .portal-brand .ecl-logo {
+      width: 52px;
+      height: 52px;
+    }
+
+    .login-logo.ecl-logo {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 18px;
+    }
+
+    .footer-brand .ecl-logo {
+      width: 52px;
+      height: 52px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .portal-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media(max-width:600px) {
+      .brand .ecl-logo {
+        width: 44px;
+        height: 44px;
+      }
+
+      .portal-brand .ecl-logo {
+        width: 44px;
+        height: 44px;
+      }
+
+      .footer-brand .ecl-logo {
+        width: 44px;
+        height: 44px;
+      }
+    }
+  </style>
 
 </head>
 
@@ -27,9 +98,15 @@
 
 <header class="top">
 
-  <a href="#" class="brand" onclick="showPublic();return false;">
+  <a href="#home" class="brand"
+     onclick="showPublic();return false;">
 
-    <div class="logo">ECL</div>
+    <img
+      class="logo ecl-logo"
+      src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
+      alt="Ekalavya Champions League Logo"
+      width="58"
+      height="58">
 
     <div class="brand-text">
       <strong>EKALAVYA</strong>
@@ -38,21 +115,15 @@
 
   </a>
 
-
   <nav id="publicNav">
 
     <a href="#home" onclick="showPublic()">Home</a>
-
     <a href="#events" onclick="showPublic()">Events</a>
-
     <a href="#leaderboard" onclick="showPublic()">Leaderboard</a>
-
     <a href="#gallery" onclick="showPublic()">Gallery</a>
-
     <a href="#notices" onclick="showPublic()">Notices</a>
 
   </nav>
-
 
   <div class="header-actions">
 
@@ -64,9 +135,7 @@
       class="btn btn-primary"
       type="button"
       onclick="openLogin()">
-
       Login
-
     </button>
 
   </div>
@@ -96,9 +165,7 @@
         LEAGUE
       </h1>
 
-      <h2>
-        Season 2026–27
-      </h2>
+      <h2>Season 2026–27</h2>
 
       <p>
         प्रतिभा, अनुशासन, सहयोग और जीत का महोत्सव।
@@ -109,18 +176,16 @@
 
         <button
           class="btn btn-primary"
+          type="button"
           onclick="document.getElementById('events').scrollIntoView({behavior:'smooth'})">
-
           Explore Events
-
         </button>
 
         <button
           class="btn btn-outline"
+          type="button"
           onclick="openLogin()">
-
           Student Login
-
         </button>
 
       </div>
@@ -146,19 +211,14 @@
 
     </div>
 
-
     <div class="hero-visual">
 
       <div class="trophy-wrap">
-
         <div class="trophy">🏆</div>
-
         <div class="trophy-glow"></div>
-
       </div>
 
       <div class="hero-orbit orbit-one"></div>
-
       <div class="hero-orbit orbit-two"></div>
 
       <div class="hero-stamp">
@@ -178,13 +238,9 @@
     <div class="ticker-track">
 
       <span>🏆 EKALAVYA CHAMPIONS LEAGUE</span>
-
       <span>⚡ SIX TEAMS ONE CHAMPION</span>
-
       <span>🔥 SHOW YOUR TALENT</span>
-
       <span>🎯 PLAY WITH DISCIPLINE</span>
-
       <span>🏆 EKALAVYA CHAMPIONS LEAGUE</span>
 
     </div>
@@ -199,15 +255,12 @@
     <div class="section-heading">
 
       <div>
-
         <span class="eyebrow">COMPETITION</span>
-
         <h2>Our Events</h2>
 
         <p>
           ECL Season 2026–27 के सभी प्रमुख कार्यक्रम।
         </p>
-
       </div>
 
     </div>
@@ -230,15 +283,12 @@
     <div class="section-heading">
 
       <div>
-
         <span class="eyebrow">TEAM SPIRIT</span>
-
         <h2>Meet The Teams</h2>
 
         <p>
           छह टीमें, एक लक्ष्य — Champion बनना।
         </p>
-
       </div>
 
     </div>
@@ -262,15 +312,12 @@
     <div class="section-heading">
 
       <div>
-
         <span class="eyebrow">LIVE PERFORMANCE</span>
-
         <h2>Championship Leaderboard</h2>
 
         <p>
           टीमों की कुल उपलब्धियों और अंकों की स्थिति।
         </p>
-
       </div>
 
     </div>
@@ -293,15 +340,12 @@
     <div class="section-heading">
 
       <div>
-
         <span class="eyebrow">MEMORIES</span>
-
         <h2>ECL Gallery</h2>
 
         <p>
           प्रतियोगिताओं और कार्यक्रमों की झलकियाँ।
         </p>
-
       </div>
 
     </div>
@@ -324,15 +368,12 @@
     <div class="section-heading">
 
       <div>
-
         <span class="eyebrow">ANNOUNCEMENTS</span>
-
         <h2>Latest Notices</h2>
 
         <p>
           ECL से जुड़ी महत्वपूर्ण सूचनाएँ।
         </p>
-
       </div>
 
     </div>
@@ -354,9 +395,7 @@
 
     <div class="about-card">
 
-      <span class="eyebrow">
-        ABOUT ECL
-      </span>
+      <span class="eyebrow">ABOUT ECL</span>
 
       <h2>
         Learn. Participate. Compete. Win.
@@ -394,7 +433,12 @@
 
     <div class="portal-brand">
 
-      <div class="logo">ECL</div>
+      <img
+        class="logo ecl-logo"
+        src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
+        alt="ECL Logo"
+        width="52"
+        height="52">
 
       <div>
         <strong>ECL PORTAL</strong>
@@ -430,6 +474,7 @@
 
     <button
       class="btn btn-logout"
+      type="button"
       onclick="logout()">
 
       <span>↪</span>
@@ -446,10 +491,10 @@
 
       <button
         class="mobile-menu-btn"
-        onclick="togglePortalMenu()">
-
+        type="button"
+        onclick="togglePortalMenu()"
+        aria-label="Toggle portal menu">
         ☰
-
       </button>
 
       <div>
@@ -467,15 +512,14 @@
       <div class="portal-top-actions">
 
         <span id="portalSync" class="sync-status">
-          Online
+          Connecting...
         </span>
 
         <button
           class="btn btn-outline"
+          type="button"
           onclick="refreshSheet()">
-
           ↻ Refresh
-
         </button>
 
       </div>
@@ -502,8 +546,9 @@
 
 <div id="loginModal" class="modal hidden">
 
-  <div class="modal-backdrop"
-       onclick="closeLogin()">
+  <div
+    class="modal-backdrop"
+    onclick="closeLogin()">
   </div>
 
 
@@ -511,16 +556,19 @@
 
     <button
       class="modal-close"
-      onclick="closeLogin()">
-
+      type="button"
+      onclick="closeLogin()"
+      aria-label="Close login">
       ×
-
     </button>
 
 
-    <div class="login-logo">
-      ECL
-    </div>
+    <img
+      class="login-logo ecl-logo"
+      src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
+      alt="Ekalavya Champions League Logo"
+      width="100"
+      height="100">
 
 
     <span class="eyebrow">
@@ -565,9 +613,10 @@
         maxlength="200">
 
 
-      <div id="loginError"
-           class="login-error"
-           role="alert">
+      <div
+        id="loginError"
+        class="login-error"
+        role="alert">
       </div>
 
 
@@ -575,9 +624,7 @@
         type="submit"
         id="loginSubmit"
         class="btn btn-primary btn-block">
-
         Login to ECL
-
       </button>
 
     </form>
@@ -602,13 +649,13 @@
   aria-hidden="true"
   tabindex="-1"
   style="
-    position:absolute;
-    width:1px;
-    height:1px;
-    opacity:0;
-    pointer-events:none;
-    border:0;
-    left:-9999px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+    border: 0;
+    left: -9999px;
   ">
 </iframe>
 
@@ -621,7 +668,12 @@
 
   <div class="footer-brand">
 
-    <div class="logo">ECL</div>
+    <img
+      class="logo ecl-logo"
+      src="https://raw.githubusercontent.com/ranjeet1819/ekalavya-champions-league/main/ecl-logo.webp"
+      alt="ECL Logo"
+      width="52"
+      height="52">
 
     <div>
 
@@ -656,7 +708,8 @@
 
 window.ECL_CONFIG = Object.freeze({
 
-  API_URL: "https://script.google.com/macros/s/AKfycbxEbPOTk0yXG4vnrrtCNKpX-gu0eu9M8NKnfljNRatz8Nbw1bUWDvjgKjbPyHS28mdtWg/exec",
+  API_URL:
+    "https://script.google.com/macros/s/AKfycbxEbPOTk0yXG4vnrrtCNKpX-gu0eu9M8NKnfljNRatz8Nbw1bUWDvjgKjbPyHS28mdtWg/exec",
 
   BRIDGE_URL:
     "https://script.google.com/macros/s/AKfycbxEbPOTk0yXG4vnrrtCNKpX-gu0eu9M8NKnfljNRatz8Nbw1bUWDvjgKjbPyHS28mdtWg/exec?bridge=1",
@@ -677,3 +730,4 @@ window.ECL_CONFIG = Object.freeze({
 
 </body>
 </html>
+```
