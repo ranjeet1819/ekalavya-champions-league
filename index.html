@@ -7,9 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#10244b">
 
+    <meta name="description"
+        content="Ekalavya Champions League - Talent, teamwork and determination. Ekalavya Classes presents ECL Season 2026-27.">
+
     <title>Ekalavya Champions League | ECL</title>
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="./ecl-logo.webp" type="image/webp">
+    <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
@@ -20,7 +24,6 @@
 
     <a class="brand" href="#home" onclick="showPublic()">
 
-        <!-- OFFICIAL ECL LOGO -->
         <span class="logo">
             <img src="./ecl-logo.webp"
                  alt="Ekalavya Champions League Logo">
@@ -93,7 +96,6 @@
 
         </div>
 
-
         <div class="hero-art">
 
             <div class="orbit orbit1"></div>
@@ -142,7 +144,13 @@
 
         </div>
 
-        <div id="publicEvents" class="event-grid"></div>
+        <div id="publicEvents" class="event-grid">
+
+            <div class="empty">
+                Events will appear here.
+            </div>
+
+        </div>
 
     </section>
 
@@ -164,7 +172,13 @@
 
         </div>
 
-        <div id="publicLeaderboard"></div>
+        <div id="publicLeaderboard">
+
+            <div class="empty">
+                Leaderboard will appear here.
+            </div>
+
+        </div>
 
     </section>
 
@@ -206,7 +220,13 @@
 
         </div>
 
-        <div id="publicNotices" class="notice-list"></div>
+        <div id="publicNotices" class="notice-list">
+
+            <div class="empty">
+                No announcements available.
+            </div>
+
+        </div>
 
     </section>
 
@@ -221,7 +241,6 @@
 
         <div class="portal-brand">
 
-            <!-- OFFICIAL ECL LOGO -->
             <span class="logo">
                 <img src="./ecl-logo.webp"
                      alt="Ekalavya Champions League Logo">
@@ -277,7 +296,9 @@
 
     <div class="modal">
 
-        <button class="modal-x" onclick="closeLogin()">
+        <button class="modal-x"
+                type="button"
+                onclick="closeLogin()">
             ×
         </button>
 
@@ -291,7 +312,6 @@
             Use the ID and password provided by ECL Admin.
         </p>
 
-
         <form onsubmit="login(event)">
 
             <label>
@@ -299,11 +319,11 @@
 
                 <input
                     id="loginId"
+                    type="text"
                     autocomplete="username"
                     required
                     placeholder="Enter your ID">
             </label>
-
 
             <label>
                 Password
@@ -316,13 +336,11 @@
                     placeholder="Enter password">
             </label>
 
-
             <button class="btn full" type="submit">
                 Secure Login →
             </button>
 
         </form>
-
 
         <p class="mini">
             Student self-registration is disabled.
@@ -343,10 +361,34 @@
 </footer>
 
 
+<!-- ================= BACKEND CONFIGURATION ================= -->
+
+<script>
+    /*
+      ECL CENTRAL BACKEND CONFIGURATION
+
+      1. Google Apps Script Web App URL yahan paste karein.
+      2. Nayi Access Key yahan configure karein.
+      3. Is configuration ko app.js mein dobara set karne ki zarurat nahi.
+
+      NOTE:
+      Frontend mein rakhi Access Key public source code se dekhi ja sakti hai.
+      Sensitive student data ke liye server-side authentication zaroori hai.
+    */
+
+    window.ECL_CONFIG = Object.freeze({
+
+        API_URL: "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL",
+
+        ACCESS_KEY: "SET_YOUR_NEW_ACCESS_KEY"
+
+    });
+</script>
+
+
 <!-- ================= JAVASCRIPT ================= -->
 
-<script src="app.js"></script>
+<script src="./app.js"></script>
 
 </body>
 </html>
-```
