@@ -1,203 +1,2281 @@
-/* ECL upgraded frontend. Existing competition data model and scoring logic retained. */
-const defaults={teams:Array.from({length:6},(_,i)=>({id:i+1,name:["Agni","Aakash","Garud","Vajra","Chandra","Singh"][i],captain:"",food:"",members:Array.from({length:5},()=>({name:"",phone:""}))})),events:[{id:1,name:"Food Competition",category:"Food",date:"2026-12-25",max:150,status:"Planned",venue:"Ekalavya Classes",desc:"Food preparation and presentation"},{id:2,name:"Sports Championship",category:"Sports",date:"2027-01-10",max:100,status:"Planned",venue:"School Ground",desc:"Sports and team games"},{id:3,name:"Science Project Exhibition",category:"Science Project",date:"2027-01-24",max:100,status:"Planned",venue:"Ekalavya Classes",desc:"Working models and innovation"},{id:4,name:"Cultural Event",category:"Cultural",date:"2027-01-31",max:100,status:"Planned",venue:"Ekalavya Classes",desc:"Dance, music, drama and performance"},{id:5,name:"Saraswati Puja & Grand Finale",category:"Saraswati Puja",date:"2027-02-11",max:100,status:"Planned",venue:"Ekalavya Classes",desc:"Final celebration and prize distribution"}],schedule:[{date:"2026-12-25",time:"09:00",activity:"Food Competition Opening",eventId:1,person:"",notes:""},{date:"2027-01-10",time:"09:00",activity:"Sports Championship",eventId:2,person:"",notes:""},{date:"2027-01-24",time:"09:00",activity:"Science Exhibition",eventId:3,person:"",notes:""},{date:"2027-01-31",time:"09:00",activity:"Cultural Competition",eventId:4,person:"",notes:""},{date:"2027-02-11",time:"09:00",activity:"Saraswati Puja & Prize Distribution",eventId:5,person:"",notes:""}],marks:[],attendance:{},rules:["सभी प्रतिभागी अनुशासन और आयोजकों के निर्देशों का पालन करेंगे।","हर टीम के सभी सदस्यों का योगदान आवश्यक है।","सुरक्षा, स्वच्छता और निष्पक्षता का पालन अनिवार्य है।","जजों का निर्णय घोषित अंक-पत्र के आधार पर अंतिम होगा।"],criteria:{1:[["Taste",40],["Hygiene & Safety",30],["Presentation",30],["Creativity",25],["Healthy Choice",25]],2:[["Participation",20],["Skill",30],["Teamwork",25],["Fair Play",25]],3:[["Innovation",25],["Scientific Explanation",25],["Working Model",25],["Presentation",25]],4:[["Performance",30],["Creativity",25],["Coordination",25],["Presentation",20]],5:[["Participation",25],["Discipline",25],["Creativity",25],["Contribution",25]]},users:[],notices:[{id:1,title:"Welcome to ECL Season 2026–27",body:"ECL season is underway. Team members, stay connected with your captains and check the event schedule regularly.",date:"2026-12-20",published:true}],gallery:[],certificates:[]};
-let db=loadDB(),api=localStorage.eclUrl||"",key=localStorage.eclKey||"",currentUser=null,activeTab="dashboard",editEventId=null;
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function loadDB(){try{let d=JSON.parse(localStorage.eclDB);return d?{...structuredClone(defaults),...d}:structuredClone(defaults)}catch{return structuredClone(defaults)}}function persist(){localStorage.eclDB=JSON.stringify(db);renderPublic();if(currentUser)renderPortal()}function save(){persist()}function ev(id){return db.events.find(e=>e.id===Number(id))}function team(id){return db.teams.find(t=>t.id===Number(id))}
-function showPublic(){ $('publicSite').hidden=false;$('portal').hidden=true;window.scrollTo(0,0);renderPublic()}function openLogin(){$('loginModal').hidden=false;$('loginError').textContent="";$('loginId').focus()}function closeLogin(){$('loginModal').hidden=true}
-function login(e){e.preventDefault();let id=$('loginId').value.trim(),pass=$('loginPass').value;let u=db.users.find(x=>x.id.toLowerCase()===id.toLowerCase()&&x.password===pass&&x.active!==false);if(!u&&id.toLowerCase()==="admin"&&pass==="ECL@Admin2027"){u={id:"admin",name:"ECL Administrator",role:"admin",active:true}}if(!u){$('loginError').textContent="Invalid ID or password. Please contact ECL Admin.";return}currentUser=u;closeLogin();$('publicSite').hidden=true;$('portal').hidden=false;buildNav();goTab(u.role==="admin"?"dashboard":"myprofile");}
-function logout(){currentUser=null;showPublic()}function buildNav(){let admin=[['dashboard','▦ Dashboard'],['events','🏆 Events'],['teams','♟ Teams & Members'],['students','👥 Student Accounts'],['schedule','◷ Schedule & Duties'],['scores','★ Marks & Leaderboard'],['attendance','✓ Attendance'],['rules','☷ Rules & Criteria'],['notices','🔔 Notices'],['galleryAdmin','▧ Gallery'],['certificates','🎓 Certificates'],['settings','⚙ Settings & Backup']];let student=[['myprofile','👤 My Profile'],['myschedule','◷ My Schedule'],['myresults','★ My Results'],['mynotices','🔔 Notices'],['mycertificates','🎓 Certificates']];let items=currentUser.role==="admin"?admin:student;$('portalRole').textContent=currentUser.role==="admin"?"ADMIN CONTROL ROOM":"STUDENT PORTAL";$('portalNav').innerHTML=items.map(([id,label])=>`<button class="nav ${activeTab===id?'active':''}" onclick="goTab('${id}')">${label}</button>`).join("")}
-function goTab(id){activeTab=id;buildNav();let titles={dashboard:"Championship Dashboard",events:"Events Manager",teams:"Teams & Members",students:"Student Account Manager",schedule:"Schedule & Duties",scores:"Marks & Leaderboard",attendance:"Attendance Register",rules:"Rules & Criteria",notices:"Notifications & Announcements",galleryAdmin:"Photo & Video Gallery",certificates:"Certificates",settings:"Settings & Backup",myprofile:"My Student Profile",myschedule:"My Event Schedule",myresults:"My Scores & Results",mynotices:"Latest Notices",mycertificates:"My Certificates"};$('portalTitle').textContent=titles[id]||"ECL";let fn=views[id];$('portalContent').innerHTML=fn?fn():"";}
-const views={dashboard:()=>{let rank=overallScores();return `<div class="stats"><div class="stat"><span>Events</span><b>${db.events.length}</b></div><div class="stat"><span>Teams</span><b>${db.teams.length}</b></div><div class="stat"><span>Students</span><b>${studentCount()}</b></div><div class="stat"><span>Overall Leader</span><b>${esc(rank[0]?.count?rank[0].team.name:"—")}</b></div></div><div class="grid2"><div class="panel"><h2>Overall Team Ranking</h2>${rank.map((r,i)=>`<p>${['🥇','🥈','🥉'][i]||i+1} <b>${esc(r.team.name)}</b> — ${r.count?r.total.toFixed(1)+' points':'No scores yet'}</p>`).join('')}</div><div class="panel"><h2>Upcoming Events</h2>${db.events.map(e=>`<p><span class="tag">${esc(e.category)}</span> <b>${esc(e.name)}</b><br><span class="mini">${e.date} • ${esc(e.status)}</span></p>`).join('')}</div></div>`},
-events:()=>`<div class="panel"><div class="actions-row"><button class="btn" onclick="eventForm()">＋ Add Event</button></div><div class="tablewrap"><table><tr><th>Event</th><th>Category</th><th>Date</th><th>Max</th><th>Status</th><th>Actions</th></tr>${db.events.map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.category)}</td><td>${e.date}</td><td>${e.max}</td><td>${esc(e.status)}</td><td><button class="btn pale" onclick="eventForm(${e.id})">Edit</button> <button class="btn danger" onclick="deleteEvent(${e.id})">Delete</button></td></tr>`).join('')}</table></div></div><div id="eventFormHost"></div>`,
-teams:()=>`<div class="actions-row"><button class="btn" onclick="saveTeamCards()">Save All Teams</button></div><div class="teamgrid">${db.teams.map(t=>`<div class="teamcard" data-team="${t.id}"><h3>Team ${t.id}: ${esc(t.name)}</h3><label>Team name<input class="tn" value="${esc(t.name)}"></label><label>Captain<input class="tc" value="${esc(t.captain)}"></label><label>Food / Identity<input class="tf" value="${esc(t.food)}"></label>${t.members.map((m,i)=>`<div class="memberrow"><input class="mn" data-i="${i}" placeholder="Student ${i+1}" value="${esc(m.name)}"><input class="mp" placeholder="Phone" value="${esc(m.phone)}"></div>`).join('')}</div>`).join('')}</div>`,
-students:()=>`<div class="panel"><h2>Create Student Login</h2><form onsubmit="createStudent(event)"><div class="formgrid"><label>Student ID<input id="newSid" required placeholder="ECL001"></label><label>Full name<input id="newSname" required></label><label>Password<input id="newSpass" required minlength="6"></label><label>Team<select id="newSteam">${db.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label><label>Phone (optional)<input id="newSphone"></label><label>Class / Batch<input id="newSclass"></label></div><button class="btn">Create Student ID</button></form></div><div class="panel"><h2>Student Accounts</h2><div class="tablewrap"><table><tr><th>ID</th><th>Name</th><th>Team</th><th>Phone</th><th>Status</th><th>Action</th></tr>${db.users.filter(u=>u.role==='student').map(u=>`<tr><td>${esc(u.id)}</td><td>${esc(u.name)}</td><td>${esc(team(u.teamId)?.name||'—')}</td><td>${esc(u.phone||'')}</td><td>${u.active===false?'Disabled':'Active'}</td><td><button class="btn pale" onclick="toggleStudent('${esc(u.id)}')">${u.active===false?'Enable':'Disable'}</button> <button class="btn danger" onclick="deleteStudent('${esc(u.id)}')">Delete</button></td></tr>`).join('')}</table></div></div>`,
-schedule:()=>`<div class="panel"><button class="btn" onclick="addScheduleRow()">＋ Add Schedule Row</button><div class="tablewrap"><table><tr><th>Date</th><th>Time</th><th>Activity</th><th>Event</th><th>In-charge</th><th>Notes</th><th></th></tr>${db.schedule.map((s,i)=>`<tr><td><input type="date" id="sd${i}" value="${s.date}"></td><td><input type="time" id="st${i}" value="${s.time}"></td><td><input id="sa${i}" value="${esc(s.activity)}"></td><td><select id="se${i}">${db.events.map(e=>`<option value="${e.id}" ${e.id===s.eventId?'selected':''}>${esc(e.name)}</option>`).join('')}</select></td><td><input id="sp${i}" value="${esc(s.person)}"></td><td><input id="sn${i}" value="${esc(s.notes)}"></td><td><button class="btn danger" onclick="db.schedule.splice(${i},1);save();goTab('schedule')">×</button></td></tr>`).join('')}</table></div><button class="btn" onclick="saveScheduleRows()">Save Schedule</button></div>`,
-scores:()=>`<div class="panel"><div class="formgrid"><label>Event<select id="scoreEvent" onchange="goTab('scores')">${db.events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label><label>Judge name<input id="judgeName" placeholder="Judge name"></label></div><p class="muted">Each team's event score is the average of judge entries. Overall points add each event score as a percentage of maximum marks.</p><div class="tablewrap"><table><tr><th>Team</th><th>Marks</th><th>Maximum</th><th>Action</th></tr>${db.teams.map(t=>`<tr><td>${esc(t.name)}</td><td><input id="score${t.id}" type="number" min="0" max="${db.events[0]?.max||100}"></td><td>${db.events[0]?.max||100}</td><td><button class="btn" onclick="addScore(${t.id})">Save score</button></td></tr>`).join('')}</table></div><div id="scoreResult"></div></div><div class="panel"><h2>Overall Leaderboard</h2>${leaderTable()}</div>`,
-attendance:()=>`<div class="panel"><label>Event<select id="attEvent">${db.events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label><div class="tablewrap"><table><tr><th>Student</th><th>Team</th><th>Status</th><th>Arrival</th><th>Note</th></tr>${db.teams.flatMap(t=>t.members.map((m,i)=>({t,m,i})).filter(x=>x.m.name)).map(({t,m,i})=>{let id=`${t.id}-${i}`;return `<tr><td>${esc(m.name)}</td><td>${esc(t.name)}</td><td><select id="as${id}"><option>Not marked</option><option>Present</option><option>Absent</option></select></td><td><input id="at${id}" placeholder="09:00"></td><td><input id="an${id}"></td></tr>`}).join('')}</table></div><button class="btn" onclick="saveAttendanceRows()">Save Attendance</button></div>`,
-rules:()=>`<div class="panel"><h2>General Rules</h2><div id="ruleRows">${db.rules.map((r,i)=>`<label>Rule ${i+1}<input id="rule${i}" value="${esc(r)}"></label>`).join('')}</div><button class="btn pale" onclick="db.rules.push('New rule');save();goTab('rules')">＋ Add Rule</button> <button class="btn" onclick="saveRuleRows()">Save Rules</button></div><div class="panel"><h2>Event Marking Criteria</h2>${db.events.map(e=>`<p><b>${esc(e.name)}</b>: ${(db.criteria[e.id]||[]).map(c=>esc(c[0])+' ('+c[1]+')').join(', ')}</p>`).join('')}</div>`,
-notices:()=>`<div class="panel"><h2>Publish Announcement</h2><form onsubmit="addNotice(event)"><label>Title<input id="noticeTitle" required></label><label>Message<textarea id="noticeBody" required></textarea></label><button class="btn">Publish Notice</button></form></div>${db.notices.map(n=>`<div class="notice"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${n.date} • ${n.published?'Published':'Draft'}</small> <button class="btn pale" onclick="toggleNotice(${n.id})">${n.published?'Unpublish':'Publish'}</button> <button class="btn danger" onclick="deleteNotice(${n.id})">Delete</button></div>`).join('')}`,
-galleryAdmin:()=>`<div class="panel"><h2>Add image / video</h2><form onsubmit="addGallery(event)"><label>Media URL<input id="mediaUrl" required placeholder="https://... (public image or video URL)"></label><label>Type<select id="mediaType"><option>Image</option><option>Video</option></select></label><label>Caption<input id="mediaCaption"></label><button class="btn">Add to Gallery</button></form><p class="hint">Use publicly accessible HTTPS media URLs. Avoid uploading private student photos without parent/guardian consent.</p></div>${db.gallery.map(g=>`<div class="notice"><b>${esc(g.caption||g.type)}</b><p>${esc(g.url)}</p><button class="btn danger" onclick="deleteGallery(${g.id})">Remove</button></div>`).join('')}`,
-certificates:()=>`<div class="panel"><h2>Issue certificate</h2><form onsubmit="issueCertificate(event)"><label>Student<select id="certUser">${db.users.filter(u=>u.role==='student').map(u=>`<option value="${esc(u.id)}">${esc(u.name)} (${esc(u.id)})</option>`).join('')}</select></label><label>Certificate title<input id="certTitle" required placeholder="Certificate of Participation"></label><label>Achievement / event<input id="certAchievement"></label><button class="btn">Issue Certificate</button></form></div>${db.certificates.map(c=>`<div class="notice"><b>${esc(c.title)}</b><p>${esc(c.name)} • ${esc(c.achievement)} • ${c.date}</p><button class="btn pale" onclick="printCertificate(${c.id})">Print</button></div>`).join('')}`,
-settings:()=>`<div class="panel"><h2>Google Sheets Connection</h2><label>Apps Script Web App URL<input id="apiUrl" value="${esc(api)}" placeholder="https://script.google.com/macros/s/.../exec"></label><label>Access key<input id="apiKey" type="password" value="${esc(key)}"></label><div class="actions-row"><button class="btn" onclick="connectSheet()">Connect & Upload</button><button class="btn pale" onclick="refreshSheet()">Download from Sheet / Sync</button></div><p class="hint">This legacy Apps Script connector uses a shared key in browser requests. It is not suitable for sensitive personal data or strong authentication. For production student credentials, use Firebase Authentication or a server with secure sessions.</p></div><div class="panel"><h2>Backup & Reset</h2><div class="actions-row"><button class="btn pale" onclick="exportCSV()">Export CSV</button><button class="btn pale" onclick="downloadJSON()">Download Full JSON</button><button class="btn danger" onclick="resetAll()">Reset Local Data</button></div></div>`,
-myprofile:()=>{let t=team(currentUser.teamId);return `<div class="panel"><h2>Welcome, ${esc(currentUser.name)}</h2><div class="stats"><div class="stat"><span>Student ID</span><b>${esc(currentUser.id)}</b></div><div class="stat"><span>Team</span><b>${esc(t?.name||'—')}</b></div></div><p><b>Captain:</b> ${esc(t?.captain||'Not assigned')}</p><p><b>Food / Team identity:</b> ${esc(t?.food||'—')}</p><p><b>Phone:</b> ${esc(currentUser.phone||'—')}</p><p><b>Class / Batch:</b> ${esc(currentUser.className||'—')}</p></div>`},
-myschedule:()=>`<div class="panel"><h2>My Team Schedule</h2>${db.schedule.map(s=>`<p><b>${s.date} • ${s.time}</b> — ${esc(s.activity)}<br><span class="mini">${esc(ev(s.eventId)?.name||'')} • In-charge: ${esc(s.person||'—')}</span></p>`).join('')}</div>`,
-myresults:()=>{let t=team(currentUser.teamId);return `<div class="panel"><h2>${esc(t?.name||'My Team')} Results</h2><table><tr><th>Event</th><th>Average score</th><th>Maximum</th></tr>${db.events.map(e=>{let a=db.marks.filter(m=>m.eventId===e.id&&m.teamId===t?.id);return `<tr><td>${esc(e.name)}</td><td>${a.length?(a.reduce((s,m)=>s+m.score,0)/a.length).toFixed(1):'Pending'}</td><td>${e.max}</td></tr>`}).join('')}</table></div><div class="panel"><h2>Overall leaderboard</h2>${leaderTable()}</div>`},
-mynotices:()=>db.notices.filter(n=>n.published).map(n=>`<div class="notice"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${n.date}</small></div>`).join('')||'<div class="empty">No notices yet.</div>',
-mycertificates:()=>db.certificates.filter(c=>c.userId===currentUser.id).map(c=>`<div class="notice"><b>${esc(c.title)}</b><p>${esc(c.achievement)} • ${c.date}</p><button class="btn" onclick="printCertificate(${c.id})">Print Certificate</button></div>`).join('')||'<div class="empty">No certificates issued yet.</div>'};
-function studentCount(){return db.teams.reduce((s,t)=>s+t.members.filter(m=>m.name.trim()).length,0)}function overallScores(){return db.teams.map(t=>{let total=0,count=0;db.events.forEach(e=>{let a=db.marks.filter(m=>m.eventId===e.id&&m.teamId===t.id);if(a.length){total+=a.reduce((s,m)=>s+m.score,0)/a.length/e.max*100;count++}});return{team:t,total,count}}).sort((a,b)=>b.total-a.total)}function leaderTable(){return `<div class="tablewrap"><table><tr><th>Rank</th><th>Team</th><th>Points</th><th>Events scored</th></tr>${overallScores().map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.team.name)}</td><td>${r.total.toFixed(2)}</td><td>${r.count}/${db.events.length}</td></tr>`).join('')}</table></div>`}
-function renderPublic(){$('publicEvents').innerHTML=db.events.map(e=>`<article class="event-card"><span class="tag">${esc(e.category)}</span><h3>${esc(e.name)}</h3><p>${esc(e.desc||'ECL competition')}</p><div class="event-meta"><span>📅 ${e.date}</span><span>${esc(e.status)}</span></div></article>`).join('');$('publicLeaderboard').innerHTML=leaderTable();$('publicNotices').innerHTML=db.notices.filter(n=>n.published).map(n=>`<article class="notice"><b>${esc(n.title)}</b><p>${esc(n.body)}</p><small>${n.date}</small></article>`).join('')||'<div class="empty">No announcements published.</div>';$('publicGallery').innerHTML=db.gallery.length?db.gallery.map(g=>`<article class="gallery-item">${g.type==='Video'?`<video src="${esc(g.url)}" controls></video>`:`<img src="${esc(g.url)}" alt="${esc(g.caption)}" loading="lazy">`}<p>${esc(g.caption)}</p></article>`).join(''):'<div class="empty">Gallery updates will appear here.</div>'}
-function eventForm(id){editEventId=id||null;let e=id?ev(id):{name:'',category:'Other',date:'',max:100,status:'Planned',venue:'Ekalavya Classes',desc:''};$('eventFormHost').innerHTML=`<div class="panel"><h2>${id?'Edit':'Add'} Event</h2><div class="formgrid"><label>Name<input id="efName" value="${esc(e.name)}"></label><label>Category<input id="efCat" value="${esc(e.category)}"></label><label>Date<input type="date" id="efDate" value="${e.date}"></label><label>Maximum marks<input type="number" id="efMax" value="${e.max}"></label><label>Status<select id="efStatus">${['Planned','Registration Open','Completed','Cancelled'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select></label><label>Venue<input id="efVenue" value="${esc(e.venue)}"></label><label class="span2">Description<textarea id="efDesc">${esc(e.desc)}</textarea></label></div><button class="btn" onclick="saveEventForm()">Save Event</button> <button class="btn pale" onclick="goTab('events')">Cancel</button></div>`}
-function saveEventForm(){let o={id:editEventId||Date.now(),name:$('efName').value.trim(),category:$('efCat').value,date:$('efDate').value,max:+$('efMax').value,status:$('efStatus').value,venue:$('efVenue').value,desc:$('efDesc').value};if(!o.name||!o.date||o.max<1)return alert('Event name, date and valid maximum marks required.');if(editEventId)db.events=db.events.map(x=>x.id===editEventId?o:x);else{db.events.push(o);db.criteria[o.id]=[['Participation',25],['Skill / Quality',25],['Presentation',25],['Creativity',25]]}save();goTab('events')}
-function deleteEvent(id){if(confirm('Delete this event and related scores/schedule?')){db.events=db.events.filter(e=>e.id!==id);db.marks=db.marks.filter(m=>m.eventId!==id);db.schedule=db.schedule.filter(s=>s.eventId!==id);delete db.criteria[id];save();goTab('events')}}function saveTeamCards(){document.querySelectorAll('[data-team]').forEach(c=>{let t=team(c.dataset.team);t.name=c.querySelector('.tn').value;t.captain=c.querySelector('.tc').value;t.food=c.querySelector('.tf').value;t.members=[...c.querySelectorAll('.mn')].map((m,i)=>({name:m.value,phone:c.querySelectorAll('.mp')[i].value}))});save();alert('Teams saved')}
-function createStudent(e){e.preventDefault();let id=$('newSid').value.trim();if(db.users.some(u=>u.id.toLowerCase()===id.toLowerCase()))return alert('Student ID already exists');let u={id,name:$('newSname').value.trim(),password:$('newSpass').value,role:'student',teamId:+$('newSteam').value,phone:$('newSphone').value,className:$('newSclass').value,active:true};db.users.push(u);let t=team(u.teamId),slot=t.members.find(m=>!m.name);if(slot){slot.name=u.name;slot.phone=u.phone}save();goTab('students');alert('Student account created. Share credentials privately.')}
-function toggleStudent(id){let u=db.users.find(x=>x.id===id);u.active=u.active===false?true:false;save();goTab('students')}function deleteStudent(id){if(confirm('Delete this student login?')){db.users=db.users.filter(u=>u.id!==id);save();goTab('students')}}
-function addScheduleRow(){db.schedule.push({date:'',time:'09:00',activity:'New activity',eventId:db.events[0]?.id||0,person:'',notes:''});save();goTab('schedule')}function saveScheduleRows(){db.schedule.forEach((s,i)=>{s.date=$('sd'+i).value;s.time=$('st'+i).value;s.activity=$('sa'+i).value;s.eventId=+$('se'+i).value;s.person=$('sp'+i).value;s.notes=$('sn'+i).value});save();alert('Schedule saved')}
-function addScore(tid){let eid=+$('scoreEvent').value||db.events[0]?.id,n=Number($('score'+tid).value),judge=$('judgeName').value.trim(),e=ev(eid);if(!judge)return alert('Judge name required');if(!Number.isFinite(n)||n<0||n>e.max)return alert(`Marks must be between 0 and ${e.max}`);db.marks.push({eventId:eid,teamId:tid,judge,score:n,at:new Date().toISOString()});save();goTab('scores')}function saveAttendanceRows(){let eid=+$('attEvent').value;db.teams.forEach(t=>t.members.forEach((m,i)=>{if(!m.name)return;let id=`${t.id}-${i}`;db.attendance[`${eid}-${t.id}-${i}`]={status:$('as'+id).value,time:$('at'+id).value,note:$('an'+id).value}}));save();alert('Attendance saved')}
-function saveRuleRows(){db.rules=db.rules.map((r,i)=>$('rule'+i).value);save();alert('Rules saved')}function addNotice(e){e.preventDefault();db.notices.unshift({id:Date.now(),title:$('noticeTitle').value,body:$('noticeBody').value,date:new Date().toISOString().slice(0,10),published:true});save();goTab('notices')}function toggleNotice(id){let n=db.notices.find(x=>x.id===id);n.published=!n.published;save();goTab('notices')}function deleteNotice(id){db.notices=db.notices.filter(n=>n.id!==id);save();goTab('notices')}function addGallery(e){e.preventDefault();db.gallery.unshift({id:Date.now(),url:$('mediaUrl').value,type:$('mediaType').value,caption:$('mediaCaption').value});save();goTab('galleryAdmin')}function deleteGallery(id){db.gallery=db.gallery.filter(g=>g.id!==id);save();goTab('galleryAdmin')}
-function issueCertificate(e){e.preventDefault();let u=db.users.find(x=>x.id===$('certUser').value);if(!u)return;db.certificates.push({id:Date.now(),userId:u.id,name:u.name,title:$('certTitle').value,achievement:$('certAchievement').value,date:new Date().toISOString().slice(0,10)});save();goTab('certificates')}function printCertificate(id){let c=db.certificates.find(x=>x.id===id);let w=window.open('','_blank');w.document.write(`<html><head><title>ECL Certificate</title><style>body{font-family:Georgia;text-align:center;padding:70px;border:12px double #c79a31;color:#14284f}h1{font-size:40px}h2{font-size:30px;color:#a47717}p{font-size:18px}</style></head><body><h1>EKALAVYA CHAMPIONS LEAGUE</h1><h2>${esc(c.title)}</h2><p>This certificate is proudly presented to</p><h1>${esc(c.name)}</h1><p>For ${esc(c.achievement)}</p><p>Date: ${c.date}</p><p>____________________<br>Authorized Signatory</p></body></html>`);w.document.close();w.print()}
-function exportCSV(){let rows=[['Event','Category','Date','Team','Judge','Score','Max']];db.marks.forEach(m=>{let e=ev(m.eventId);rows.push([e?.name,e?.category,e?.date,team(m.teamId)?.name,m.judge,m.score,e?.max])});download('ECL_Results.csv',rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv;charset=utf-8')}function downloadJSON(){download('ECL_Full_Backup.json',JSON.stringify(db,null,2),'application/json')}function download(n,d,t){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+d],{type:t}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}function resetAll(){if(confirm('Reset all local ECL data? Download a backup first.')){db=structuredClone(defaults);save();goTab('dashboard')}}
-function jsonp(url){return new Promise((resolve,reject)=>{let cb='eclcb'+Date.now(),s=document.createElement('script'),timer=setTimeout(()=>{clean();reject(Error('Request timeout'))},15000);function clean(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=d=>{clean();resolve(d)};s.onerror=()=>{clean();reject(Error('Could not reach Google Sheet'))};s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;document.body.appendChild(s)})}async function connectSheet(){api=$('apiUrl').value.trim();key=$('apiKey').value.trim();if(!api||!key)return alert('Apps Script URL and access key required');localStorage.eclUrl=api;localStorage.eclKey=key;await uploadSheet()}async function uploadSheet(){if(!api)return;try{let payload=encodeURIComponent(JSON.stringify({key,action:'save',state:db}));let r=await jsonp(api+'?payload='+payload);if(!r.ok)throw Error(r.error);$('sync').textContent='Google Sheet connected';alert('Data uploaded to Google Sheet')}catch(e){alert('Sync failed: '+e.message)}}async function refreshSheet(){if(!api)return alert('Connect Google Sheets in Settings first');try{let r=await jsonp(api+'?action=load&key='+encodeURIComponent(key));if(!r.ok)throw Error(r.error);if(r.state){db={...structuredClone(defaults),...r.state};localStorage.eclDB=JSON.stringify(db);renderPublic();goTab(activeTab)}$('sync').textContent='Sheet synced';alert('Sheet data loaded')}catch(e){alert('Sync error: '+e.message)}}
-renderPublic();if(api)$('sync').textContent='Sheet configured';
 
+/* ============================================================
+   EKALAVYA CHAMPIONS LEAGUE
+   Frontend Application | Version 3.0
+   Backend: Google Apps Script + Google Sheets
+   No Firebase | No local database
+============================================================ */
 
-/* ==========================================
-   ECL PREMIUM SCROLL REVEAL ANIMATION
-   Existing app.js functions remain unchanged
-========================================== */
+"use strict";
 
-(function () {
+/* ============================================================
+   1. CONFIGURATION
+============================================================ */
 
-    // Reduced motion accessibility
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const CONFIG = window.ECL_CONFIG || {};
+
+const BRIDGE_URL = CONFIG.BRIDGE_URL || "";
+const WEBSITE_ORIGIN = CONFIG.WEBSITE_ORIGIN || location.origin;
+
+const SESSION_KEY = "ECL_SESSION_TOKEN";
+
+let currentUser = null;
+let currentToken = sessionStorage.getItem(SESSION_KEY) || "";
+let db = {};
+let users = [];
+let activeTab = "dashboard";
+let bridgeReady = false;
+let requestCounter = 0;
+
+const pendingRequests = new Map();
+
+/* ============================================================
+   2. DEFAULT DATA
+============================================================ */
+
+const defaultState = {
+  teams: [
+    { id: 1, name: "Agni", color: "#e85b42", members: [] },
+    { id: 2, name: "Aakash", color: "#3186d8", members: [] },
+    { id: 3, name: "Garud", color: "#15966a", members: [] },
+    { id: 4, name: "Vajra", color: "#9b62cf", members: [] },
+    { id: 5, name: "Chandra", color: "#d3a72f", members: [] },
+    { id: 6, name: "Singh", color: "#db7a34", members: [] }
+  ],
+
+  events: [
+    { id: 1, name: "Food Competition", date: "2026-12-25", max: 100, status: "upcoming", description: "Food and cooking competition" },
+    { id: 2, name: "Sports Championship", date: "2027-01-05", max: 100, status: "upcoming", description: "Sports and athletic activities" },
+    { id: 3, name: "Science Project Exhibition", date: "2027-01-20", max: 100, status: "upcoming", description: "Science and innovation projects" },
+    { id: 4, name: "Cultural Event", date: "2027-02-01", max: 100, status: "upcoming", description: "Cultural and creative performances" },
+    { id: 5, name: "Saraswati Puja & Grand Finale", date: "2027-02-11", max: 100, status: "upcoming", description: "Grand finale and prize distribution" }
+  ],
+
+  schedule: [],
+  marks: [],
+  attendance: [],
+  rules: [],
+  criteria: {},
+  notices: [],
+  gallery: [],
+  certificates: []
+};
+
+/* ============================================================
+   3. BASIC HELPERS
+============================================================ */
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function safeArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+function formatDate(value) {
+  if (!value) return "Not scheduled";
+
+  const date = new Date(value + (String(value).length === 10 ? "T00:00:00" : ""));
+
+  if (Number.isNaN(date.getTime())) return String(value);
+
+  return date.toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric"
+  });
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function toast(message, type = "success") {
+  let element = $("eclToast");
+
+  if (!element) {
+    element = document.createElement("div");
+    element.id = "eclToast";
+    document.body.appendChild(element);
+  }
+
+  element.className = "ecl-toast " + type;
+  element.textContent = message;
+
+  Object.assign(element.style, {
+    position: "fixed",
+    right: "18px",
+    bottom: "18px",
+    zIndex: "2000",
+    maxWidth: "min(400px,90vw)",
+    padding: "13px 18px",
+    borderRadius: "10px",
+    color: "#fff",
+    background: type === "error" ? "#c93e4a" :
+                type === "warning" ? "#b87913" : "#137b57",
+    boxShadow: "0 8px 25px rgba(0,0,0,.18)",
+    fontSize: "13px",
+    fontWeight: "700"
+  });
+
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => element.remove(), 3500);
+}
+
+function setSyncStatus(message, status = "") {
+  ["sync", "portalSync"].forEach(id => {
+    const element = $(id);
+    if (!element) return;
+
+    element.textContent = message;
+    element.className = "sync-status " + status;
+  });
+}
+
+function normalizeState(state) {
+  const result = Object.assign(clone(defaultState), state || {});
+
+  [
+    "teams",
+    "events",
+    "schedule",
+    "marks",
+    "attendance",
+    "rules",
+    "notices",
+    "gallery",
+    "certificates"
+  ].forEach(key => {
+    if (!Array.isArray(result[key])) {
+      result[key] = [];
+    }
+  });
+
+  if (!result.criteria || typeof result.criteria !== "object") {
+    result.criteria = {};
+  }
+
+  return result;
+}
+
+/* ============================================================
+   4. GOOGLE APPS SCRIPT BRIDGE
+============================================================ */
+
+function initializeBridge() {
+  const iframe = $("eclBridge");
+
+  if (!iframe || !BRIDGE_URL || BRIDGE_URL.includes("PASTE_YOUR")) {
+    setSyncStatus("Backend URL missing", "offline");
+    console.error("Please configure BRIDGE_URL in index.html");
+    return;
+  }
+
+  if (iframe.src !== BRIDGE_URL) {
+    iframe.src = BRIDGE_URL;
+  }
+
+  setSyncStatus("Connecting...", "loading");
+}
+
+window.addEventListener("message", event => {
+  const iframe = $("eclBridge");
+
+  if (!iframe || event.source !== iframe.contentWindow) return;
+
+  const originAllowed =
+    event.origin === "https://script.google.com" ||
+    event.origin.endsWith(".googleusercontent.com");
+
+  if (!originAllowed) return;
+
+  const message = event.data || {};
+
+  if (message.type === "ECL_BRIDGE_READY") {
+    bridgeReady = true;
+    setSyncStatus("Connected", "");
+    return;
+  }
+
+  if (message.type === "ECL_RESPONSE") {
+    const pending = pendingRequests.get(message.requestId);
+    if (!pending) return;
+
+    clearTimeout(pending.timer);
+    pendingRequests.delete(message.requestId);
+
+    pending.resolve(message.result);
+  }
+});
+
+function waitForBridge(timeout = 15000) {
+  return new Promise((resolve, reject) => {
+    if (bridgeReady) {
+      resolve();
+      return;
+    }
+
+    const started = Date.now();
+
+    const check = () => {
+      if (bridgeReady) {
+        resolve();
         return;
+      }
+
+      if (Date.now() - started > timeout) {
+        reject(new Error("Google Sheets connection timed out. Check Apps Script deployment."));
+        return;
+      }
+
+      setTimeout(check, 250);
+    };
+
+    check();
+  });
+}
+
+async function eclRequest(payload) {
+  if (!BRIDGE_URL || BRIDGE_URL.includes("PASTE_YOUR")) {
+    throw new Error("Apps Script Web App URL is not configured.");
+  }
+
+  await waitForBridge();
+
+  const iframe = $("eclBridge");
+
+  if (!iframe || !iframe.contentWindow) {
+    throw new Error("Backend connection is not available.");
+  }
+
+  const requestId = "ecl_" + (++requestCounter) + "_" + Date.now();
+
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pendingRequests.delete(requestId);
+      reject(new Error("Server response timeout. Please try again."));
+    }, 25000);
+
+    pendingRequests.set(requestId, { resolve, reject, timer });
+
+    iframe.contentWindow.postMessage({
+      type: "ECL_REQUEST",
+      requestId,
+      payload
+    }, "*");
+  }).then(result => {
+    if (!result || result.ok !== true) {
+      throw new Error(result?.error || "Server request failed.");
     }
 
-    // Animation CSS
-    const style = document.createElement("style");
+    return result.data;
+  });
+}
 
-    style.textContent = `
+/* ============================================================
+   5. BACKEND DATA
+============================================================ */
 
-        .ecl-reveal {
-            opacity: 0;
-            transform: translateY(35px);
-            transition:
-                opacity .8s ease,
-                transform .8s cubic-bezier(.2,.8,.2,1);
-        }
+async function getPublicData() {
+  try {
+    setSyncStatus("Loading...", "loading");
 
-        .ecl-reveal.ecl-visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    const data = await eclRequest({
+      action: "getPublicState"
+    });
 
-        .ecl-reveal-left {
-            opacity: 0;
-            transform: translateX(-35px);
-            transition: all .8s ease;
-        }
+    db = normalizeState(data);
 
-        .ecl-reveal-left.ecl-visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
+    renderPublic();
 
-        .ecl-reveal-right {
-            opacity: 0;
-            transform: translateX(35px);
-            transition: all .8s ease;
-        }
+    setSyncStatus("Live data", "");
 
-        .ecl-reveal-right.ecl-visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
+  } catch (error) {
+    console.error(error);
+    setSyncStatus("Connection error", "offline");
 
-        .ecl-reveal-scale {
-            opacity: 0;
-            transform: scale(.92);
-            transition: all .7s ease;
-        }
+    renderPublic();
 
-        .ecl-reveal-scale.ecl-visible {
-            opacity: 1;
-            transform: scale(1);
-        }
+    console.warn("Public data could not be loaded:", error.message);
+  }
+}
 
-        .event-card,
-        .gallery-item,
-        .notice,
-        .stat {
-            transition:
-                transform .35s ease,
-                box-shadow .35s ease;
-        }
+async function loadPortalData() {
+  if (!currentToken) {
+    throw new Error("Please login first.");
+  }
 
-        .event-card:hover,
-        .gallery-item:hover,
-        .stat:hover {
-            transform: translateY(-7px);
-        }
+  const data = await eclRequest({
+    action: "getState",
+    token: currentToken
+  });
 
-    `;
+  db = normalizeState(data);
 
-    document.head.appendChild(style);
+  if (currentUser?.role === "admin") {
+    try {
+      users = safeArray(await eclRequest({
+        action: "listUsers",
+        token: currentToken
+      }));
+    } catch (error) {
+      console.error("User list error:", error);
+      users = [];
+    }
+  }
 
+  return db;
+}
 
-    // Scroll Observer
-    const observer = new IntersectionObserver((entries) => {
+async function save() {
+  if (!currentUser || currentUser.role !== "admin") {
+    toast("Only admin can save changes.", "error");
+    return false;
+  }
 
-        entries.forEach(entry => {
+  try {
+    setSyncStatus("Saving...", "loading");
 
-            if (entry.isIntersecting) {
+    await eclRequest({
+      action: "saveState",
+      token: currentToken,
+      state: db
+    });
 
-                entry.target.classList.add("ecl-visible");
+    setSyncStatus("Saved", "");
+    return true;
 
-                observer.unobserve(entry.target);
+  } catch (error) {
+    console.error(error);
+    setSyncStatus("Save failed", "offline");
+    toast(error.message, "error");
+    return false;
+  }
+}
 
+async function refreshSheet() {
+  try {
+    if (currentUser) {
+      await loadPortalData();
+      renderPortal();
+      toast("Data refreshed successfully.");
+    } else {
+      await getPublicData();
+      toast("Public data refreshed.");
+    }
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+/* ============================================================
+   6. LOGIN / LOGOUT
+============================================================ */
+
+function openLogin() {
+  const modal = $("loginModal");
+  if (modal) modal.classList.remove("hidden");
+
+  if ($("loginId")) $("loginId").focus();
+}
+
+function closeLogin() {
+  $("loginModal")?.classList.add("hidden");
+  if ($("loginError")) $("loginError").textContent = "";
+}
+
+async function login(event) {
+  if (event) event.preventDefault();
+
+  const id = $("loginId")?.value.trim() || "";
+  const password = $("loginPass")?.value || "";
+  const errorBox = $("loginError");
+  const button = $("loginSubmit");
+
+  if (!id || !password) {
+    if (errorBox) errorBox.textContent = "Enter your login ID and password.";
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Signing in...";
+  }
+
+  if (errorBox) errorBox.textContent = "";
+
+  try {
+    const result = await eclRequest({
+      action: "login",
+      id,
+      password
+    });
+
+    if (!result?.token || !result?.user) {
+      throw new Error("Invalid login response.");
+    }
+
+    currentToken = result.token;
+    currentUser = result.user;
+
+    sessionStorage.setItem(SESSION_KEY, currentToken);
+
+    closeLogin();
+
+    if ($("loginPass")) $("loginPass").value = "";
+
+    await loadPortalData();
+
+    showPortal();
+
+    toast("Welcome, " + (currentUser.name || currentUser.id) + "!");
+
+  } catch (error) {
+    console.error(error);
+
+    if (errorBox) {
+      errorBox.textContent = error.message || "Login failed.";
+    }
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Login to ECL";
+    }
+  }
+}
+
+async function logout() {
+  try {
+    if (currentToken) {
+      await eclRequest({
+        action: "logout",
+        token: currentToken
+      });
+    }
+  } catch (error) {
+    console.warn("Logout request:", error.message);
+  }
+
+  currentToken = "";
+  currentUser = null;
+  users = [];
+
+  sessionStorage.removeItem(SESSION_KEY);
+
+  $("portal")?.classList.add("hidden");
+  $("publicSite")?.classList.remove("hidden");
+
+  await getPublicData();
+
+  toast("Logged out successfully.");
+}
+
+/* ============================================================
+   7. PORTAL NAVIGATION
+============================================================ */
+
+const adminNavigation = [
+  ["dashboard", "📊 Dashboard"],
+  ["events", "🏆 Events"],
+  ["teams", "🛡️ Teams"],
+  ["students", "🎓 Students"],
+  ["schedule", "📅 Schedule"],
+  ["scores", "⭐ Scores"],
+  ["attendance", "☑️ Attendance"],
+  ["rules", "📋 Rules & Criteria"],
+  ["notices", "📢 Notices"],
+  ["galleryAdmin", "🖼️ Gallery"],
+  ["certificates", "📜 Certificates"],
+  ["settings", "⚙️ Settings"]
+];
+
+const studentNavigation = [
+  ["myprofile", "👤 My Profile"],
+  ["myschedule", "📅 My Schedule"],
+  ["myresults", "🏆 My Results"],
+  ["mynotices", "📢 Notices"],
+  ["mycertificates", "📜 Certificates"]
+];
+
+function buildNav() {
+  const nav = $("portalNav");
+  if (!nav) return;
+
+  const items = currentUser?.role === "admin"
+    ? adminNavigation
+    : studentNavigation;
+
+  nav.innerHTML = items.map(([key, label]) => `
+    <button
+      type="button"
+      class="${activeTab === key ? "active" : ""}"
+      onclick="goTab('${key}')">
+      ${label}
+    </button>
+  `).join("");
+}
+
+function goTab(tab) {
+  const items = currentUser?.role === "admin"
+    ? adminNavigation
+    : studentNavigation;
+
+  if (!items.some(item => item[0] === tab)) {
+    toast("You are not authorized to open this page.", "error");
+    return;
+  }
+
+  activeTab = tab;
+  buildNav();
+  renderPortal();
+}
+
+function showPortal() {
+  $("publicSite")?.classList.add("hidden");
+  $("portal")?.classList.remove("hidden");
+
+  if ($("portalUserName")) {
+    $("portalUserName").textContent = currentUser?.name || currentUser?.id || "User";
+  }
+
+  if ($("portalUserId")) {
+    $("portalUserId").textContent =
+      (currentUser?.role || "student").toUpperCase();
+  }
+
+  activeTab = currentUser?.role === "admin" ? "dashboard" : "myprofile";
+
+  buildNav();
+  renderPortal();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderPortal() {
+  const titles = {
+    dashboard: "Admin Dashboard",
+    events: "Event Management",
+    teams: "Team Management",
+    students: "Student Management",
+    schedule: "Event Schedule",
+    scores: "Score Management",
+    attendance: "Attendance",
+    rules: "Rules & Criteria",
+    notices: "Notice Management",
+    galleryAdmin: "Gallery Management",
+    certificates: "Certificates",
+    settings: "Settings",
+    myprofile: "My Profile",
+    myschedule: "My Schedule",
+    myresults: "My Results",
+    mynotices: "Notices",
+    mycertificates: "My Certificates"
+  };
+
+  if ($("portalTitle")) {
+    $("portalTitle").textContent = titles[activeTab] || "ECL Portal";
+  }
+
+  const content = $("portalContent");
+  if (!content) return;
+
+  const viewFunctions = {
+    dashboard: viewDashboard,
+    events: viewEvents,
+    teams: viewTeams,
+    students: viewStudents,
+    schedule: viewSchedule,
+    scores: viewScores,
+    attendance: viewAttendance,
+    rules: viewRules,
+    notices: viewNotices,
+    galleryAdmin: viewGallery,
+    certificates: viewCertificates,
+    settings: viewSettings,
+    myprofile: viewMyProfile,
+    myschedule: viewMySchedule,
+    myresults: viewMyResults,
+    mynotices: viewMyNotices,
+    mycertificates: viewMyCertificates
+  };
+
+  content.innerHTML = viewFunctions[activeTab]
+    ? viewFunctions[activeTab]()
+    : emptyState("Page not found");
+
+  observeReveals(content);
+}
+
+/* ============================================================
+   8. DATA HELPERS
+============================================================ */
+
+function teamById(id) {
+  return db.teams.find(team => String(team.id) === String(id));
+}
+
+function eventById(id) {
+  return db.events.find(event => String(event.id) === String(id));
+}
+
+function teamName(id) {
+  return teamById(id)?.name || "Unassigned";
+}
+
+function eventName(id) {
+  return eventById(id)?.name || "Unknown event";
+}
+
+function allStudents() {
+  return users.filter(user => user.role === "student");
+}
+
+function studentCount() {
+  return allStudents().length;
+}
+
+function overallScores() {
+  const totals = {};
+
+  db.teams.forEach(team => {
+    totals[team.id] = 0;
+  });
+
+  db.marks.forEach(mark => {
+    const teamId = mark.teamId;
+
+    if (teamId !== undefined && totals[teamId] !== undefined) {
+      totals[teamId] += Number(mark.score || 0);
+    }
+  });
+
+  return Object.entries(totals)
+    .map(([id, score]) => ({
+      team: teamById(id),
+      score
+    }))
+    .filter(item => item.team)
+    .sort((a, b) => b.score - a.score);
+}
+
+function leaderTable() {
+  const rows = overallScores();
+
+  if (!rows.length) return emptyState("No scores available yet.");
+
+  return `
+    <div class="table-wrap">
+      <table class="rank-table">
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Team</th>
+            <th>Total Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((item, index) => `
+            <tr>
+              <td class="${index === 0 ? "rank-first" : "rank-number"}">
+                ${index + 1}
+              </td>
+              <td><strong>${esc(item.team.name)}</strong></td>
+              <td><strong>${item.score}</strong></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function emptyState(message) {
+  return `
+    <div class="empty-state">
+      <strong>Nothing to display</strong>
+      ${esc(message)}
+    </div>
+  `;
+}
+
+function card(title, content) {
+  return `
+    <section class="card reveal">
+      <h3 style="color:var(--navy);margin-bottom:15px">
+        ${esc(title)}
+      </h3>
+      ${content}
+    </section>
+  `;
+}
+
+function inputField(label, name, value = "", type = "text", extra = "") {
+  return `
+    <div class="form-group">
+      <label>${esc(label)}</label>
+      <input
+        type="${esc(type)}"
+        name="${esc(name)}"
+        value="${esc(value)}"
+        ${extra}>
+    </div>
+  `;
+}
+
+function selectField(label, name, options, selected = "") {
+  return `
+    <div class="form-group">
+      <label>${esc(label)}</label>
+      <select name="${esc(name)}">
+        ${options.map(option => `
+          <option value="${esc(option.value)}"
+            ${String(option.value) === String(selected) ? "selected" : ""}>
+            ${esc(option.label)}
+          </option>
+        `).join("")}
+      </select>
+    </div>
+  `;
+}
+
+function teamOptions(selected = "") {
+  return db.teams.map(team => ({
+    value: team.id,
+    label: team.name
+  }));
+}
+
+function eventOptions(selected = "") {
+  return db.events.map(event => ({
+    value: event.id,
+    label: event.name
+  }));
+}
+
+/* ============================================================
+   9. ADMIN DASHBOARD
+============================================================ */
+
+function viewDashboard() {
+  const scores = overallScores();
+  const upcoming = db.events.filter(event =>
+    !event.date || event.date >= today()
+  ).slice(0, 5);
+
+  return `
+    <div class="stat-grid">
+      <div class="stat-card reveal">
+        <span>Total Teams</span>
+        <strong>${db.teams.length}</strong>
+      </div>
+
+      <div class="stat-card reveal">
+        <span>Total Students</span>
+        <strong>${studentCount()}</strong>
+      </div>
+
+      <div class="stat-card reveal">
+        <span>Total Events</span>
+        <strong>${db.events.length}</strong>
+      </div>
+
+      <div class="stat-card reveal">
+        <span>Score Entries</span>
+        <strong>${db.marks.length}</strong>
+      </div>
+    </div>
+
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:18px">
+      ${card("🏆 Team Leaderboard", leaderTable())}
+
+      ${card("📅 Upcoming Events", upcoming.length ? `
+        ${upcoming.map(event => `
+          <div style="padding:12px 0;border-bottom:1px solid var(--line)">
+            <strong>${esc(event.name)}</strong>
+            <div style="font-size:11px;color:var(--muted)">
+              ${formatDate(event.date)}
+            </div>
+          </div>
+        `).join("")}
+      ` : emptyState("No upcoming events."))}
+    </div>
+  `;
+}
+
+/* ============================================================
+   10. EVENTS MANAGEMENT
+============================================================ */
+
+function viewEvents() {
+  return `
+    ${card("➕ Add New Event", `
+      <form onsubmit="saveEventForm(event)" class="form-grid">
+        ${inputField("Event Name", "name")}
+        ${inputField("Event Date", "date", "", "date")}
+        ${inputField("Maximum Marks", "max", "100", "number")}
+        ${selectField("Status", "status", [
+          { value: "upcoming", label: "Upcoming" },
+          { value: "ongoing", label: "Ongoing" },
+          { value: "completed", label: "Completed" }
+        ])}
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Description</label>
+          <textarea name="description"></textarea>
+        </div>
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Add Event</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("📅 All Events", db.events.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Date</th>
+              <th>Maximum</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.events.map(event => `
+              <tr>
+                <td><strong>${esc(event.name)}</strong></td>
+                <td>${formatDate(event.date)}</td>
+                <td>${Number(event.max || 0)}</td>
+                <td><span class="badge">${esc(event.status || "upcoming")}</span></td>
+                <td>
+                  <button class="btn btn-danger btn-sm"
+                    onclick="deleteEvent('${esc(event.id)}')">Delete</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : emptyState("No events added yet."))}
+  `;
+}
+
+async function saveEventForm(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  const name = String(form.get("name") || "").trim();
+
+  if (!name) {
+    toast("Event name is required.", "error");
+    return;
+  }
+
+  db.events.push({
+    id: uid(),
+    name,
+    date: String(form.get("date") || ""),
+    max: Number(form.get("max") || 100),
+    status: String(form.get("status") || "upcoming"),
+    description: String(form.get("description") || "")
+  });
+
+  if (await save()) {
+    renderPortal();
+    toast("Event added successfully.");
+  }
+}
+
+async function deleteEvent(id) {
+  if (!confirm("Delete this event?")) return;
+
+  db.events = db.events.filter(event => String(event.id) !== String(id));
+
+  if (await save()) {
+    renderPortal();
+    toast("Event deleted.");
+  }
+}
+
+/* ============================================================
+   11. TEAMS MANAGEMENT
+============================================================ */
+
+function viewTeams() {
+  return `
+    ${card("🛡️ Teams", `
+      <div class="form-grid">
+        ${db.teams.map(team => `
+          <div class="form-group">
+            <label>Team ${esc(team.id)} Name</label>
+            <input
+              id="team_${esc(team.id)}"
+              value="${esc(team.name)}">
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" onclick="saveTeamCards()">
+          Save Team Names
+        </button>
+      </div>
+    `)}
+
+    <div class="teams-grid" style="margin-top:20px">
+      ${db.teams.map(team => `
+        <div class="team-card">
+          <div class="team-icon">${esc(team.name.slice(0, 1))}</div>
+          <h3>${esc(team.name)}</h3>
+          <p>
+            ${allStudents().filter(user =>
+              String(user.teamId) === String(team.id)
+            ).length} registered students
+          </p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+async function saveTeamCards() {
+  db.teams.forEach(team => {
+    const input = $("team_" + team.id);
+    if (input) team.name = input.value.trim() || team.name;
+  });
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+    toast("Teams updated.");
+  }
+}
+
+/* ============================================================
+   12. STUDENT MANAGEMENT
+============================================================ */
+
+function viewStudents() {
+  return `
+    ${card("➕ Create Student Account", `
+      <form class="form-grid" onsubmit="createStudent(event)">
+        ${inputField("Student Name", "name")}
+        ${inputField("Login ID", "id")}
+        ${inputField("Password (minimum 8 characters)", "password", "", "password", 'minlength="8"')}
+        ${inputField("Phone Number", "phone", "", "tel")}
+        ${selectField("Team", "teamId", [
+          { value: "", label: "Select Team" },
+          ...teamOptions()
+        ])}
+
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Create Student</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("🎓 Registered Students", users.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Login ID</th>
+              <th>Team</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${allStudents().map(user => `
+              <tr>
+                <td>${esc(user.name || "-")}</td>
+                <td>${esc(user.id || "-")}</td>
+                <td>${esc(teamName(user.teamId))}</td>
+                <td>
+                  <span class="badge ${user.active === false ? "badge-danger" : "badge-success"}">
+                    ${user.active === false ? "Disabled" : "Active"}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-sm btn-outline"
+                    onclick="toggleStudent('${esc(user.id)}',${user.active === false ? "true" : "false"})">
+                    ${user.active === false ? "Enable" : "Disable"}
+                  </button>
+                  <button class="btn btn-sm btn-danger"
+                    onclick="deleteStudent('${esc(user.id)}')">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : emptyState("No student accounts found."))}
+  `;
+}
+
+async function createStudent(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  const user = {
+    name: String(form.get("name") || "").trim(),
+    id: String(form.get("id") || "").trim(),
+    password: String(form.get("password") || ""),
+    phone: String(form.get("phone") || "").trim(),
+    teamId: String(form.get("teamId") || ""),
+    role: "student"
+  };
+
+  if (!user.name || !user.id || user.password.length < 8) {
+    toast("Enter valid details. Password must be at least 8 characters.", "error");
+    return;
+  }
+
+  try {
+    await eclRequest({
+      action: "createUser",
+      token: currentToken,
+      user
+    });
+
+    await loadPortalData();
+    renderPortal();
+
+    toast("Student account created successfully.");
+
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function toggleStudent(id, active) {
+  try {
+    await eclRequest({
+      action: "updateUser",
+      token: currentToken,
+      user: {
+        id,
+        active: Boolean(active)
+      }
+    });
+
+    await loadPortalData();
+    renderPortal();
+
+    toast("Student account updated.");
+
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+async function deleteStudent(id) {
+  if (!confirm("Permanently delete this student account?")) return;
+
+  try {
+    await eclRequest({
+      action: "deleteUser",
+      token: currentToken,
+      id
+    });
+
+    await loadPortalData();
+    renderPortal();
+
+    toast("Student account deleted.");
+
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
+
+/* ============================================================
+   13. SCHEDULE MANAGEMENT
+============================================================ */
+
+function viewSchedule() {
+  return `
+    ${card("➕ Add Schedule", `
+      <form class="form-grid" onsubmit="addScheduleRow(event)">
+        ${selectField("Event", "eventId", eventOptions())}
+        ${inputField("Date", "date", "", "date")}
+        ${inputField("Start Time", "startTime", "", "time")}
+        ${inputField("End Time", "endTime", "", "time")}
+        ${inputField("Venue", "venue")}
+        ${inputField("Activity", "activity")}
+
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Add Schedule</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("📅 Schedule List", db.schedule.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Activity</th>
+              <th>Venue</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.schedule.map(row => `
+              <tr>
+                <td>${esc(eventName(row.eventId))}</td>
+                <td>${formatDate(row.date)}</td>
+                <td>${esc(row.startTime || "")} - ${esc(row.endTime || "")}</td>
+                <td>${esc(row.activity || "")}</td>
+                <td>${esc(row.venue || "")}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm"
+                    onclick="deleteScheduleRow('${esc(row.id)}')">Delete</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : emptyState("No schedule entries yet."))}
+  `;
+}
+
+async function addScheduleRow(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  db.schedule.push({
+    id: uid(),
+    eventId: String(form.get("eventId") || ""),
+    date: String(form.get("date") || ""),
+    startTime: String(form.get("startTime") || ""),
+    endTime: String(form.get("endTime") || ""),
+    venue: String(form.get("venue") || ""),
+    activity: String(form.get("activity") || "")
+  });
+
+  if (await save()) {
+    renderPortal();
+    toast("Schedule added.");
+  }
+}
+
+async function deleteScheduleRow(id) {
+  if (!confirm("Delete this schedule entry?")) return;
+
+  db.schedule = db.schedule.filter(row => String(row.id) !== String(id));
+
+  if (await save()) {
+    renderPortal();
+    toast("Schedule deleted.");
+  }
+}
+
+/* ============================================================
+   14. SCORES / JUDGING
+============================================================ */
+
+function viewScores() {
+  return `
+    ${card("⭐ Enter Event Score", `
+      <form class="form-grid" onsubmit="addScore(event)">
+        ${selectField("Event", "eventId", eventOptions())}
+        ${selectField("Team", "teamId", teamOptions())}
+        ${inputField("Score", "score", "", "number", 'min="0" step="0.5"')}
+        ${inputField("Remarks", "remarks")}
+
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Save Score</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("📊 Score Records", db.marks.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Event</th>
+              <th>Team</th>
+              <th>Score</th>
+              <th>Remarks</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.marks.map(mark => `
+              <tr>
+                <td>${esc(eventName(mark.eventId))}</td>
+                <td>${esc(teamName(mark.teamId))}</td>
+                <td><strong>${Number(mark.score || 0)}</strong></td>
+                <td>${esc(mark.remarks || "-")}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm"
+                    onclick="deleteScore('${esc(mark.id)}')">Delete</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : emptyState("No scores have been entered."))}
+  `;
+}
+
+async function addScore(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  const eventId = String(form.get("eventId") || "");
+  const teamId = String(form.get("teamId") || "");
+  const score = Number(form.get("score"));
+
+  const selectedEvent = eventById(eventId);
+
+  if (!selectedEvent || !teamById(teamId) || !Number.isFinite(score) || score < 0) {
+    toast("Enter valid score details.", "error");
+    return;
+  }
+
+  if (score > Number(selectedEvent.max || 100)) {
+    toast("Score cannot exceed maximum marks for this event.", "error");
+    return;
+  }
+
+  db.marks.push({
+    id: uid(),
+    eventId,
+    teamId,
+    score,
+    remarks: String(form.get("remarks") || ""),
+    date: today()
+  });
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+    toast("Score saved.");
+  }
+}
+
+async function deleteScore(id) {
+  if (!confirm("Delete this score entry?")) return;
+
+  db.marks = db.marks.filter(mark => String(mark.id) !== String(id));
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+    toast("Score deleted.");
+  }
+}
+
+/* ============================================================
+   15. ATTENDANCE
+============================================================ */
+
+function viewAttendance() {
+  const students = allStudents();
+
+  return `
+    ${card("☑️ Mark Attendance", students.length ? `
+      <form onsubmit="saveAttendanceRows(event)">
+        ${inputField("Attendance Date", "attendanceDate", today(), "date")}
+
+        <div class="table-wrap" style="margin-top:15px">
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Team</th>
+                <th>Present</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${students.map(student => `
+                <tr>
+                  <td>${esc(student.name || student.id)}</td>
+                  <td>${esc(teamName(student.teamId))}</td>
+                  <td>
+                    <input
+                      type="checkbox"
+                      name="present"
+                      value="${esc(student.id)}"
+                      checked>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save Attendance</button>
+        </div>
+      </form>
+    ` : emptyState("Create student accounts before marking attendance."))}
+
+    ${card("📋 Attendance History", db.attendance.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Student ID</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.attendance.map(row => `
+              <tr>
+                <td>${formatDate(row.date)}</td>
+                <td>${esc(row.studentId || "")}</td>
+                <td>
+                  <span class="badge ${row.present ? "badge-success" : "badge-danger"}">
+                    ${row.present ? "Present" : "Absent"}
+                  </span>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : emptyState("No attendance records yet."))}
+  `;
+}
+
+async function saveAttendanceRows(event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const date = form.querySelector('[name="attendanceDate"]').value;
+
+  if (!date) {
+    toast("Select attendance date.", "error");
+    return;
+  }
+
+  const checked = new Set(
+    [...form.querySelectorAll('[name="present"]:checked')]
+      .map(input => input.value)
+  );
+
+  allStudents().forEach(student => {
+    db.attendance.push({
+      id: uid(),
+      date,
+      studentId: student.id,
+      teamId: student.teamId || "",
+      present: checked.has(String(student.id))
+    });
+  });
+
+  if (await save()) {
+    renderPortal();
+    toast("Attendance saved.");
+  }
+}
+
+/* ============================================================
+   16. RULES AND CRITERIA
+============================================================ */
+
+function viewRules() {
+  return `
+    ${card("➕ Add Rule", `
+      <form class="form-grid" onsubmit="addRule(event)">
+        ${inputField("Rule Title", "title")}
+        <div class="form-group">
+          <label>Rule Details</label>
+          <textarea name="description" required></textarea>
+        </div>
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Add Rule</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("📋 Competition Rules", db.rules.length ? `
+      ${db.rules.map(rule => `
+        <div class="notice-card" style="margin-bottom:12px">
+          <h3>${esc(rule.title || "Rule")}</h3>
+          <p>${esc(rule.description || rule.text || "")}</p>
+          <button class="btn btn-danger btn-sm"
+            style="margin-top:10px"
+            onclick="deleteRule('${esc(rule.id)}')">Delete</button>
+        </div>
+      `).join("")}
+    ` : emptyState("No rules added yet."))}
+  `;
+}
+
+async function addRule(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  db.rules.push({
+    id: uid(),
+    title: String(form.get("title") || "").trim(),
+    description: String(form.get("description") || "").trim()
+  });
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+    toast("Rule added.");
+  }
+}
+
+async function deleteRule(id) {
+  if (!confirm("Delete this rule?")) return;
+
+  db.rules = db.rules.filter(rule => String(rule.id) !== String(id));
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+  }
+}
+
+/* ============================================================
+   17. NOTICE MANAGEMENT
+============================================================ */
+
+function viewNotices() {
+  return `
+    ${card("📢 Publish Notice", `
+      <form class="form-grid" onsubmit="addNotice(event)">
+        ${inputField("Notice Title", "title")}
+        ${inputField("Notice Date", "date", today(), "date")}
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Notice Details</label>
+          <textarea name="message" required></textarea>
+        </div>
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Publish Notice</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("📋 All Notices", db.notices.length ? `
+      ${db.notices.map(notice => `
+        <div class="notice-card" style="margin-bottom:12px">
+          <h3>${esc(notice.title || "Notice")}</h3>
+          <p>${esc(notice.message || notice.description || "")}</p>
+          <small>${formatDate(notice.date)}</small>
+          <div class="actions">
+            <span class="badge ${notice.published === false ? "badge-warning" : "badge-success"}">
+              ${notice.published === false ? "Unpublished" : "Published"}
+            </span>
+            <button class="btn btn-outline btn-sm"
+              onclick="toggleNotice('${esc(notice.id)}')">
+              ${notice.published === false ? "Publish" : "Unpublish"}
+            </button>
+            <button class="btn btn-danger btn-sm"
+              onclick="deleteNotice('${esc(notice.id)}')">Delete</button>
+          </div>
+        </div>
+      `).join("")}
+    ` : emptyState("No notices created yet."))}
+  `;
+}
+
+async function addNotice(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  db.notices.push({
+    id: uid(),
+    title: String(form.get("title") || "").trim(),
+    message: String(form.get("message") || "").trim(),
+    date: String(form.get("date") || today()),
+    published: true
+  });
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+    toast("Notice published.");
+  }
+}
+
+async function toggleNotice(id) {
+  const notice = db.notices.find(item => String(item.id) === String(id));
+  if (!notice) return;
+
+  notice.published = notice.published === false;
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+  }
+}
+
+async function deleteNotice(id) {
+  if (!confirm("Delete this notice?")) return;
+
+  db.notices = db.notices.filter(item => String(item.id) !== String(id));
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+  }
+}
+
+/* ============================================================
+   18. GALLERY MANAGEMENT
+============================================================ */
+
+function viewGallery() {
+  return `
+    ${card("🖼️ Add Gallery Item", `
+      <form class="form-grid" onsubmit="addGallery(event)">
+        ${inputField("Title", "title")}
+        ${selectField("Media Type", "type", [
+          { value: "image", label: "Image" },
+          { value: "video", label: "Video" }
+        ])}
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Image / Video URL</label>
+          <input name="url" type="url" placeholder="https://..." required>
+        </div>
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Add to Gallery</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("Gallery Items", db.gallery.length ? `
+      <div class="gallery-grid">
+        ${db.gallery.map(item => `
+          <div class="gallery-item">
+            ${item.type === "video"
+              ? `<video src="${esc(item.url)}" controls></video>`
+              : `<img src="${esc(item.url)}" alt="${esc(item.title || "ECL Gallery")}" loading="lazy">`
             }
+            <p>${esc(item.title || "ECL Event")}</p>
+            <div style="padding:0 12px 12px">
+              <button class="btn btn-danger btn-sm"
+                onclick="deleteGallery('${esc(item.id)}')">Delete</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    ` : emptyState("No gallery items yet."))}
+  `;
+}
 
-        });
+async function addGallery(event) {
+  event.preventDefault();
 
-    }, {
-        threshold: 0.12
+  const form = new FormData(event.target);
+
+  const url = String(form.get("url") || "").trim();
+
+  if (!/^https?:\/\//i.test(url)) {
+    toast("Enter a valid URL.", "error");
+    return;
+  }
+
+  db.gallery.push({
+    id: uid(),
+    title: String(form.get("title") || "").trim(),
+    type: String(form.get("type") || "image"),
+    url
+  });
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+    toast("Gallery item added.");
+  }
+}
+
+async function deleteGallery(id) {
+  if (!confirm("Delete this gallery item?")) return;
+
+  db.gallery = db.gallery.filter(item => String(item.id) !== String(id));
+
+  if (await save()) {
+    renderPortal();
+    renderPublic();
+  }
+}
+
+/* ============================================================
+   19. CERTIFICATES
+============================================================ */
+
+function viewCertificates() {
+  return `
+    ${card("📜 Issue Certificate", `
+      <form class="form-grid" onsubmit="issueCertificate(event)">
+        ${selectField("Student", "studentId", [
+          { value: "", label: "Select Student" },
+          ...allStudents().map(student => ({
+            value: student.id,
+            label: student.name + " (" + student.id + ")"
+          }))
+        ])}
+        ${inputField("Certificate Title", "title", "Certificate of Participation")}
+        ${inputField("Issue Date", "date", today(), "date")}
+        ${inputField("Certificate ID", "certificateId", "ECL-" + Date.now())}
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Issue Certificate</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("Issued Certificates", db.certificates.length ? `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Certificate ID</th>
+              <th>Student</th>
+              <th>Title</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${db.certificates.map(certificate => `
+              <tr>
+                <td>${esc(certificate.certificateId || certificate.id)}</td>
+                <td>${esc(certificate.studentName || certificate.studentId)}</td>
+                <td>${esc(certificate.title || "")}</td>
+                <td>${formatDate(certificate.date)}</td>
+                <td>
+                  <button class="btn btn-primary btn-sm"
+                    onclick="printCertificate('${esc(certificate.id)}')">Print</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : emptyState("No certificates issued yet."))}
+  `;
+}
+
+async function issueCertificate(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+  const studentId = String(form.get("studentId") || "");
+
+  const student = allStudents().find(user =>
+    String(user.id) === studentId
+  );
+
+  if (!student) {
+    toast("Select a valid student.", "error");
+    return;
+  }
+
+  db.certificates.push({
+    id: uid(),
+    certificateId: String(form.get("certificateId") || ("ECL-" + Date.now())),
+    studentId,
+    studentName: student.name || student.id,
+    title: String(form.get("title") || ""),
+    date: String(form.get("date") || today())
+  });
+
+  if (await save()) {
+    renderPortal();
+    toast("Certificate issued.");
+  }
+}
+
+function printCertificate(id) {
+  const certificate = db.certificates.find(item =>
+    String(item.id) === String(id)
+  );
+
+  if (!certificate) return;
+
+  const popup = window.open("", "_blank");
+
+  if (!popup) {
+    toast("Allow pop-ups to print the certificate.", "error");
+    return;
+  }
+
+  popup.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>ECL Certificate</title>
+      <style>
+        body{font-family:Georgia,serif;background:#f4f6fa;padding:30px;color:#10244b}
+        .certificate{max-width:900px;margin:30px auto;background:white;border:12px double #d6a934;padding:65px;text-align:center}
+        h1{font-size:42px;color:#10244b;margin:10px}
+        h2{color:#b58b25;font-size:28px}
+        .name{font-size:34px;font-weight:bold;margin:35px 0;color:#183b70}
+        .id{margin-top:35px;font-size:13px}
+        @media print{body{background:white;padding:0}.certificate{margin:0;min-height:80vh}}
+      </style>
+    </head>
+    <body>
+      <div class="certificate">
+        <h2>EKALAVYA CLASSES</h2>
+        <h1>Certificate</h1>
+        <p>This certificate is proudly presented to</p>
+        <div class="name">${esc(certificate.studentName || certificate.studentId)}</div>
+        <p>For</p>
+        <h2>${esc(certificate.title)}</h2>
+        <p>In Ekalavya Champions League</p>
+        <div class="id">
+          Certificate ID: ${esc(certificate.certificateId || certificate.id)}
+          <br>
+          Date: ${formatDate(certificate.date)}
+        </div>
+        <br><br>
+        <p>________________________</p>
+        <p>Authorized Signature</p>
+      </div>
+      <script>window.onload=()=>window.print();<\/script>
+    </body>
+    </html>
+  `);
+
+  popup.document.close();
+}
+
+/* ============================================================
+   20. SETTINGS
+============================================================ */
+
+function viewSettings() {
+  return `
+    ${card("⚙️ Account Settings", `
+      <p style="color:var(--muted);font-size:13px;margin-bottom:15px">
+        Manage your admin account password.
+      </p>
+
+      <form class="form-grid" onsubmit="changePassword(event)">
+        ${inputField("Current Password", "oldPassword", "", "password")}
+        ${inputField("New Password (minimum 8 characters)", "newPassword", "", "password", 'minlength="8"')}
+        <div class="form-actions" style="grid-column:1/-1">
+          <button class="btn btn-primary" type="submit">Change Password</button>
+        </div>
+      </form>
+    `)}
+
+    ${card("☁️ Google Sheets Connection", `
+      <p style="font-size:13px;color:var(--muted)">
+        ECL data is stored in the connected Google Spreadsheet.
+        Frontend does not store the main database in browser storage.
+      </p>
+      <div class="form-actions">
+        <button class="btn btn-outline" onclick="refreshSheet()">Refresh Data</button>
+        <button class="btn btn-outline" onclick="downloadJSON()">Download JSON Backup</button>
+        <button class="btn btn-outline" onclick="exportCSV()">Export Scores CSV</button>
+      </div>
+    `)}
+  `;
+}
+
+async function changePassword(event) {
+  event.preventDefault();
+
+  const form = new FormData(event.target);
+
+  const oldPassword = String(form.get("oldPassword") || "");
+  const newPassword = String(form.get("newPassword") || "");
+
+  if (newPassword.length < 8) {
+    toast("New password must contain at least 8 characters.", "error");
+    return;
+  }
+
+  try {
+    const result = await eclRequest({
+      action: "changePassword",
+      token: currentToken,
+      oldPassword,
+      newPassword
     });
 
+    toast(result?.message || "Password changed successfully.");
 
-    // Elements to animate
-    function initECLAnimations() {
+    event.target.reset();
 
-        const elements = document.querySelectorAll(
+  } catch (error) {
+    toast(error.message, "error");
+  }
+}
 
-            "#publicSite .section, " +
-            "#publicSite .event-card, " +
-            "#publicSite .notice, " +
-            "#publicSite .gallery-item, " +
-            "#publicSite .section-head, " +
-            "#portalContent .panel, " +
-            "#portalContent .stat, " +
-            "#portalContent .teamcard"
+/* ============================================================
+   21. STUDENT PORTAL
+============================================================ */
 
-        );
+function myStudentData() {
+  return db.student || currentUser || {};
+}
 
-        elements.forEach((element, index) => {
+function myProfileId() {
+  const student = myStudentData();
+  return student.id || student.userId || currentUser?.id || "";
+}
 
-            if (element.dataset.eclAnimated) return;
+function viewMyProfile() {
+  const student = myStudentData();
 
-            element.dataset.eclAnimated = "true";
+  return `
+    ${card("👤 Student Information", `
+      <div class="stat-grid">
+        <div class="stat-card">
+          <span>Name</span>
+          <strong style="font-size:18px">${esc(student.name || currentUser?.name || "-")}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Login ID</span>
+          <strong style="font-size:18px">${esc(student.id || currentUser?.id || "-")}</strong>
+        </div>
+        <div class="stat-card">
+          <span>Team</span>
+          <strong style="font-size:18px">${esc(teamName(student.teamId))}</strong>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--muted)">
+        Contact your ECL administrator if your profile information needs correction.
+      </p>
+    `)}
+  `;
+}
 
-            element.classList.add("ecl-reveal");
+function viewMySchedule() {
+  return card("📅 My Event Schedule", db.schedule.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Activity</th>
+            <th>Venue</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${db.schedule.map(row => `
+            <tr>
+              <td>${esc(eventName(row.eventId))}</td>
+              <td>${formatDate(row.date)}</td>
+              <td>${esc(row.startTime || "")} - ${esc(row.endTime || "")}</td>
+              <td>${esc(row.activity || "")}</td>
+              <td>${esc(row.venue || "")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  ` : emptyState("Schedule has not been published yet."));
+}
 
-            element.style.transitionDelay =
-                (index % 4) * 100 + "ms";
+function viewMyResults() {
+  return card("🏆 My Results", db.marks.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Team</th>
+            <th>Score</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${db.marks.map(mark => `
+            <tr>
+              <td>${esc(eventName(mark.eventId))}</td>
+              <td>${esc(teamName(mark.teamId))}</td>
+              <td>${Number(mark.score || 0)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  ` : emptyState("Results are not available yet."));
+}
 
-            observer.observe(element);
+function viewMyNotices() {
+  return card("📢 Published Notices", db.notices.length ? `
+    ${db.notices.map(notice => `
+      <div class="notice-card" style="margin-bottom:12px">
+        <h3>${esc(notice.title || "Notice")}</h3>
+        <p>${esc(notice.message || notice.description || "")}</p>
+        <small>${formatDate(notice.date)}</small>
+      </div>
+    `).join("")}
+  ` : emptyState("No published notices."));
+}
 
-        });
+function viewMyCertificates() {
+  return card("📜 My Certificates", db.certificates.length ? `
+    ${db.certificates.map(certificate => `
+      <div class="notice-card" style="margin-bottom:12px">
+        <h3>${esc(certificate.title || "Certificate")}</h3>
+        <p>Certificate ID: ${esc(certificate.certificateId || certificate.id)}</p>
+        <p>Date: ${formatDate(certificate.date)}</p>
+        <button class="btn btn-primary btn-sm"
+          onclick="printCertificate('${esc(certificate.id)}')">
+          Print Certificate
+        </button>
+      </div>
+    `).join("")}
+  ` : emptyState("No certificates have been issued to you yet."));
+}
 
+/* ============================================================
+   22. PUBLIC WEBSITE
+============================================================ */
+
+function renderPublic() {
+  renderPublicEvents();
+  renderPublicTeams();
+  renderPublicLeaderboard();
+  renderPublicGallery();
+  renderPublicNotices();
+}
+
+function renderPublicEvents() {
+  const element = $("publicEvents");
+  if (!element) return;
+
+  element.innerHTML = db.events.length ? db.events.map(event => `
+    <article class="event-card reveal">
+      <span class="event-date">${formatDate(event.date)}</span>
+      <h3>${esc(event.name)}</h3>
+      <p>${esc(event.description || "ECL Competition Event")}</p>
+      <div style="margin-top:13px">
+        <span class="badge">${esc(event.status || "upcoming")}</span>
+      </div>
+    </article>
+  `).join("") : emptyState("Events will be announced soon.");
+}
+
+function renderPublicTeams() {
+  const element = $("publicTeams");
+  if (!element) return;
+
+  element.innerHTML = db.teams.length ? db.teams.map(team => `
+    <article class="team-card reveal">
+      <div class="team-icon">${esc(team.name.slice(0, 1))}</div>
+      <h3>${esc(team.name)}</h3>
+      <p>ECL Competition Team</p>
+    </article>
+  `).join("") : emptyState("Teams will be announced soon.");
+}
+
+function renderPublicLeaderboard() {
+  const element = $("publicLeaderboard");
+  if (!element) return;
+
+  element.innerHTML = leaderTable();
+}
+
+function renderPublicGallery() {
+  const element = $("publicGallery");
+  if (!element) return;
+
+  element.innerHTML = db.gallery.length ? db.gallery.map(item => `
+    <article class="gallery-item reveal">
+      ${item.type === "video"
+        ? `<video src="${esc(item.url)}" controls preload="metadata"></video>`
+        : `<img src="${esc(item.url)}" alt="${esc(item.title || "ECL Gallery")}" loading="lazy">`
+      }
+      <p>${esc(item.title || "ECL Event")}</p>
+    </article>
+  `).join("") : emptyState("ECL event photos and videos will appear here.");
+}
+
+function renderPublicNotices() {
+  const element = $("publicNotices");
+  if (!element) return;
+
+  const notices = db.notices.filter(notice =>
+    notice.published !== false
+  );
+
+  element.innerHTML = notices.length ? notices.map(notice => `
+    <article class="notice-card reveal">
+      <h3>${esc(notice.title || "Notice")}</h3>
+      <p>${esc(notice.message || notice.description || "")}</p>
+      <small>${formatDate(notice.date)}</small>
+    </article>
+  `).join("") : emptyState("No new notices.");
+}
+
+/* ============================================================
+   23. EXPORT / BACKUP
+============================================================ */
+
+function downloadFile(filename, content, mime = "text/plain") {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadJSON() {
+  if (currentUser?.role !== "admin") return;
+
+  downloadFile(
+    "ECL-Backup-" + today() + ".json",
+    JSON.stringify(db, null, 2),
+    "application/json"
+  );
+
+  toast("JSON backup downloaded.");
+}
+
+function exportCSV() {
+  if (currentUser?.role !== "admin") return;
+
+  const rows = [
+    ["Event", "Team", "Score", "Remarks"]
+  ];
+
+  db.marks.forEach(mark => {
+    rows.push([
+      eventName(mark.eventId),
+      teamName(mark.teamId),
+      mark.score || 0,
+      mark.remarks || ""
+    ]);
+  });
+
+  const csv = rows.map(row =>
+    row.map(value =>
+      '"' + String(value).replace(/"/g, '""') + '"'
+    ).join(",")
+  ).join("\n");
+
+  downloadFile(
+    "ECL-Scores-" + today() + ".csv",
+    "\uFEFF" + csv,
+    "text/csv;charset=utf-8"
+  );
+
+  toast("CSV exported.");
+}
+
+/* ============================================================
+   24. REVEAL ANIMATIONS
+============================================================ */
+
+let revealObserver = null;
+
+function setupRevealObserver() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.querySelectorAll(".reveal").forEach(element => {
+      element.classList.add("revealed");
+    });
+    return;
+  }
+
+  if (!("IntersectionObserver" in window)) {
+    document.querySelectorAll(".reveal").forEach(element => {
+      element.classList.add("revealed");
+    });
+    return;
+  }
+
+  revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("revealed");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.08,
+    rootMargin: "0px 0px -35px 0px"
+  });
+
+  observeReveals(document);
+}
+
+function observeReveals(root) {
+  if (!revealObserver) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.querySelectorAll?.(".reveal").forEach(element => {
+        element.classList.add("revealed");
+      });
+    }
+    return;
+  }
+
+  root.querySelectorAll?.(".reveal:not(.revealed)").forEach(element => {
+    revealObserver.observe(element);
+  });
+}
+
+/* ============================================================
+   25. SESSION RESTORE
+============================================================ */
+
+async function restoreSession() {
+  if (!currentToken) return false;
+
+  try {
+    const user = await eclRequest({
+      action: "me",
+      token: currentToken
+    });
+
+    if (!user) throw new Error("Session expired.");
+
+    currentUser = user;
+
+    await loadPortalData();
+    showPortal();
+
+    return true;
+
+  } catch (error) {
+    console.warn("Session restore failed:", error.message);
+
+    currentToken = "";
+    currentUser = null;
+
+    sessionStorage.removeItem(SESSION_KEY);
+
+    return false;
+  }
+}
+
+/* ============================================================
+   26. EVENT LISTENERS
+============================================================ */
+
+document.addEventListener("DOMContentLoaded", async () => {
+  setupRevealObserver();
+
+  initializeBridge();
+
+  const loginForm = $("loginForm");
+
+  if (loginForm) {
+    loginForm.addEventListener("submit", login);
+  }
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      closeLogin();
+    }
+  });
+
+  const modal = $("loginModal");
+
+  modal?.addEventListener("click", event => {
+    if (event.target.classList.contains("modal-backdrop")) {
+      closeLogin();
+    }
+  });
+
+  try {
+    await waitForBridge(20000);
+
+    const restored = await restoreSession();
+
+    if (!restored) {
+      await getPublicData();
     }
 
+  } catch (error) {
+    console.error("ECL startup error:", error);
+    setSyncStatus("Backend unavailable", "offline");
+    renderPublic();
+  }
+});
 
-    // Observe initial page
-    initECLAnimations();
+/* ============================================================
+   27. GLOBAL FUNCTIONS FOR HTML BUTTONS
+============================================================ */
 
+window.openLogin = openLogin;
+window.closeLogin = closeLogin;
+window.login = login;
+window.logout = logout;
 
-    // Observe dynamically updated content
-    const mutationObserver = new MutationObserver(() => {
+window.goTab = goTab;
+window.refreshSheet = refreshSheet;
 
-        initECLAnimations();
+window.saveEventForm = saveEventForm;
+window.deleteEvent = deleteEvent;
 
-    });
+window.saveTeamCards = saveTeamCards;
 
-    mutationObserver.observe(document.body, {
-        childList: true,
-        subtree: true
-    });
+window.createStudent = createStudent;
+window.toggleStudent = toggleStudent;
+window.deleteStudent = deleteStudent;
 
+window.addScheduleRow = addScheduleRow;
+window.deleteScheduleRow = deleteScheduleRow;
 
-    // Recheck after public rendering
-    window.addEventListener("load", initECLAnimations);
+window.addScore = addScore;
+window.deleteScore = deleteScore;
 
+window.saveAttendanceRows = saveAttendanceRows;
 
-    console.log("🏆 ECL Premium Animation Activated!");
+window.addRule = addRule;
+window.deleteRule = deleteRule;
 
-})();
+window.addNotice = addNotice;
+window.toggleNotice = toggleNotice;
+window.deleteNotice = deleteNotice;
+
+window.addGallery = addGallery;
+window.deleteGallery = deleteGallery;
+
+window.issueCertificate = issueCertificate;
+window.printCertificate = printCertificate;
+
+window.changePassword = changePassword;
+window.downloadJSON = downloadJSON;
+window.exportCSV = exportCSV;
+
+console.log("ECL Frontend Version 3.0 initialized.");
